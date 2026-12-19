@@ -7,8 +7,11 @@
 <title>Poêle Vauxrenard</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone-192.png">
-<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poêle">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{
   --bg:#f4f1ed; --carte:#fff; --carte2:#f0ece7; --texte:#1d1b19; --doux:#77716a; --trait:#e5dfd8;
@@ -23,7 +26,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--texte);
   font-family:system-ui,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
-.ecran{display:none;padding:14px 16px 120px;max-width:520px;margin:0 auto;animation:entre .18s ease}
+.ecran{display:none;padding:calc(14px + env(safe-area-inset-top)) 16px 120px;max-width:520px;margin:0 auto;animation:entre .18s ease}
 .ecran.vu{display:block}
 @keyframes entre{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .haut{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
@@ -131,7 +134,8 @@ svg{display:block}
 <div class="charge" id="charge"></div>
 <div class="cle" id="ecranCle">
   <h2>Poêle Vauxrenard</h2>
-  <p>Première ouverture : colle ici la clé de l'appli (envoyée par Claude). Elle reste sur ce téléphone.</p>
+  <p>Première ouverture : colle ici la clé de l'appli (envoyée par Matthieu). Elle reste sur ce téléphone.</p>
+  <p id="astuceIos" style="display:none;background:var(--feuFond);padding:12px 14px;border-radius:14px"><b>Sur iPhone, installe d'abord l'appli :</b> touche le bouton Partager (carré avec une flèche) en bas de Safari, puis « Sur l'écran d'accueil », puis « Ajouter ». Ouvre ensuite l'icône orange et colle la clé dedans.</p>
   <input id="champCle" placeholder="Clé de l'appli" autocomplete="off" autocapitalize="off" spellcheck="false">
   <button class="btn principal" id="btnCle">Valider</button>
 </div>
@@ -302,7 +306,11 @@ function envoyer(ch, msg) {
   appel({ api: 'commande', ch: ch }, function (e) { afficher(e); toast('✓ ' + msg); });
 }
 function plusTard(ch, msg) { clearTimeout(envoiT); envoiT = setTimeout(function () { envoyer(ch, msg); }, 900); }
-function montrerCle() { $('ecranCle').style.display = 'flex'; }
+function montrerCle() {
+  $('ecranCle').style.display = 'flex';
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && !navigator.standalone) $('astuceIos').style.display = 'block';
+}
 function erreur(e) { charge(false); toast(e && e.message ? e.message : 'Pas de connexion'); puce('rouge', 'Erreur'); }
 function puce(c, t) { $('puce').querySelector('i').style.background = 'var(--' + c + ')'; $('puce').querySelector('span').textContent = t; }
 
