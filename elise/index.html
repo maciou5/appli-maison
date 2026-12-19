@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<title>Temps d'écran · Élise</title>
+<script>
+window.PWA = true;
+(function(){
+  var m = location.hash.match(/k=([A-Za-z0-9]+)/);
+  if (m) { localStorage.setItem('elise.cle', m[1]); history.replaceState(null, '', location.pathname); }
+})();
+var EXEC = "https://script.google.com/macros/s/AKfycbw_8QOtH_y5eK9yM-HMHURQWtwMNkUrhHHxgkgSTlo6HH84xkaPlX7qjNUgVc65YC4Rmg/exec";
+function appel(fn, args, ok, ko) {
+  var k = localStorage.getItem('elise.cle') || '';
+  if (!k) { ko({message: "Appli pas encore reliée : ouvre le lien d'installation depuis la page Google de l'appli."}); return; }
+  fetch(EXEC, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({k: k, fn: fn, args: args})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (j.erreur) ko({message: j.erreur}); else ok(j.ok); })
+    .catch(function(e){ ko({message: 'Pas de réponse (réseau ?)'}); });
+}
+var google = {script: {run: (function(){
+  function chaine(ok, ko){ return new Proxy({}, {get: function(_, nom){
+    if (nom === 'withSuccessHandler') return function(f){ return chaine(f, ko); };
+    if (nom === 'withFailureHandler') return function(f){ return chaine(ok, f); };
+    return function(){ appel(nom, [].slice.call(arguments), ok || function(){}, ko || function(){}); };
+  }}); }
+  return chaine(null, null);
+})()}};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+<meta charset="utf-8">
+<style>
+  :root{--bg:#f4f5f7;--carte:#fff;--txt:#1c1d21;--doux:#6b7080;--trait:#e4e6eb;--bleu:#2563eb;--vert:#16a34a;--orange:#ea8a0c;--rouge:#dc2626;--violet:#8b5cf6}
+  @media (prefers-color-scheme:dark){:root{--bg:#111215;--carte:#1c1d22;--txt:#eceef2;--doux:#9aa0ad;--trait:#2c2e35}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  h1{font-size:20px;margin:0;flex:1}
+  .pastille{font-size:13px;padding:4px 10px;border-radius:999px;font-weight:600;cursor:pointer;border:0}
+  .ok{background:#dcfce7;color:#166534}.att{background:#ffedd5;color:#9a3412}.err{background:#fee2e2;color:#991b1b}
+  @media (prefers-color-scheme:dark){.ok{background:#14361f;color:#86efac}.att{background:#3d2410;color:#fdba74}.err{background:#3b1414;color:#fca5a5}}
+  .rond{width:30px;height:30px;border-radius:50%;border:1px solid var(--trait);background:var(--carte);color:var(--txt);font-weight:700;cursor:pointer}
+  .carte{background:var(--carte);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--doux);margin:0 0 10px;font-weight:600}
+  .demande{border-left:4px solid var(--orange)}
+  .boutons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  button.act{flex:1;min-width:70px;padding:12px 8px;border-radius:10px;border:0;font-weight:600;font-size:16px;font-family:inherit;cursor:pointer;background:var(--bleu);color:#fff}
+  button.non{background:transparent;color:var(--rouge);border:1px solid var(--rouge)}
+  button:disabled{opacity:.5}
+  .gros{font-size:34px;font-weight:700;line-height:1}
+  .ligne{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--trait)}
+  .ligne:first-child{border-top:0}
+  .barre{height:6px;border-radius:3px;background:var(--bleu);margin-top:3px}
+  .doux{color:var(--doux);font-size:13px}
+  .legende{display:flex;gap:14px;font-size:12px;color:var(--doux);margin-top:6px}
+  .legende i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--trait);background:var(--bg);color:var(--txt);font:inherit}
+  a.lien{display:block;text-align:center;padding:12px;border-radius:10px;background:var(--bleu);color:#fff;text-decoration:none;font-weight:600;margin:10px 0}
+  #lexique{display:none}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;display:none;max-width:90%}
+  svg text{fill:var(--doux);font-size:11px}
+  summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+  details[open] .fleche{display:inline-block;transform:rotate(90deg)}
+  .sites{margin:8px 0 4px 14px}.site{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px;border-top:1px dashed var(--trait)}
+  .site span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bloque{color:var(--rouge)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="titre">Temps d'écran</h1>
+    <button class="pastille ok" id="etat" onclick="charger()">…</button>
+    <button class="rond" onclick="basculer('lexique')" title="Aide">?</button>
+  </header>
+
+  <div class="carte" id="lexique">
+    <h2>Comment ça marche</h2>
+    <p class="doux">La pastille en haut : verte s'il n'y a aucune demande, orange s'il y a une demande en attente, rouge si la connexion à Microsoft est à refaire. Touche-la pour actualiser.</p>
+    <p class="doux">Les boutons +15, +30, +1 h accordent ce temps tout de suite. « Refuser » refuse la demande. Rien d'autre n'est demandé.</p>
+    <p class="doux">Le graphique montre les minutes d'écran des 7 derniers jours, tous appareils. La partie violette est le temps que tu as accordé en plus depuis cette appli.</p>
+    <p class="doux">Un mail t'arrive dans les 5 minutes quand une nouvelle demande arrive.</p>
+  </div>
+
+  <div id="contenu"><div class="carte doux">Chargement…</div></div>
+</main>
+<div id="toast"></div>
+
+<script>
+var E = {};
+function $(id){return document.getElementById(id)}
+function basculer(id){var e=$(id);e.style.display=e.style.display==='block'?'none':'block'}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},3500)}
+function hm(m){if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;return h+' h'+(r?(' '+(r<10?'0':'')+r):'')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function charger(){
+  $('etat').textContent='…';
+  google.script.run.withSuccessHandler(afficher).withFailureHandler(erreur).etat();
+}
+function erreur(e){$('etat').className='pastille err';$('etat').textContent='Erreur';toast(e.message||e)}
+
+function afficher(d){
+  E=d; $('titre').textContent='Temps d\'écran · '+d.prenom;
+  if(!d.connecte){return afficherConnexion(d)}
+  var n=d.demandes.length, p=$('etat');
+  p.className='pastille '+(n?'att':'ok'); p.textContent=n?(n+' demande'+(n>1?'s':'')):'Aucune demande';
+  var h='';
+  d.demandes.forEach(function(x){
+    h+='<div class="carte demande"><h2>Demande en attente'+(x.heure?' · '+x.heure:'')+'</h2>'+
+      '<div>'+esc(d.prenom)+' demande du temps en plus'+(x.plateforme?' sur <b>'+esc(x.plateforme)+'</b>':'')+'.</div>'+
+      '<div class="boutons">'+
+      [15,30,60].map(function(m){return '<button class="act" onclick="rep(this,\''+esc(x.id)+'\','+m+')">+'+(m<60?m:'1 h')+'</button>'}).join('')+
+      '<button class="act non" onclick="rep(this,\''+esc(x.id)+'\',0)">Refuser</button></div></div>';
+  });
+  h+='<div class="carte"><h2>Aujourd\'hui · mis à jour à '+esc(d.maj)+'</h2><div class="gros">'+hm(d.aujourdHui)+'</div>'+
+     '<div class="doux">Moyenne des 6 jours précédents : '+hm(d.moyenne)+' par jour</div>';
+  if(d.appareils.length>1) h+='<div style="margin-top:8px">'+d.appareils.map(function(a){return '<div class="ligne"><span>'+esc(a.nom)+'</span><span>'+hm(a.min)+'</span></div>'}).join('')+'</div>';
+  h+='</div>';
+  h+='<div class="carte"><h2>7 derniers jours</h2>'+graphique(d.semaine)+
+     '<div class="legende"><span><i style="background:var(--bleu)"></i>Écran</span><span><i style="background:var(--violet)"></i>Dont temps accordé en plus</span></div></div>';
+  if(d.apps.length){
+    var max=d.apps[0].min||1;
+    var sites=d.sites||[];
+    h+='<div class="carte"><h2>Applis du jour</h2>'+d.apps.map(function(a){
+      var nav=/edge|chrome/i.test(a.nom);
+      var tete='<div style="display:flex;justify-content:space-between"><span>'+(nav?'<span class="fleche">▸</span> ':'')+esc(a.nom)+'</span><span class="doux">'+hm(a.min)+'</span></div><div class="barre" style="width:'+Math.max(3,a.min/max*100)+'%"></div>';
+      if(!nav) return '<div class="ligne" style="display:block">'+tete+'</div>';
+      var liste=/chrome/i.test(a.nom)?'<div class="doux">Microsoft ne suit les sites que dans Edge : rien à afficher pour Chrome.</div>':
+        (sites.length?sites.map(function(x){return '<div class="site"><span'+(x.bloque?' class="bloque"':'')+'>'+esc(x.site)+(x.bloque?' · bloqué':'')+'</span><span class="doux">'+x.visites+' visite'+(x.visites>1?'s':'')+(x.derniere?' · '+esc(x.derniere):'')+'</span></div>'}).join(''):'<div class="doux">Aucun site enregistré aujourd\'hui.</div>');
+      return '<details class="ligne" style="display:block"><summary>'+tete+'</summary><div class="sites">'+liste+'</div></details>'}).join('')+'</div>';
+  }
+  if(d.histo.length){
+    h+='<div class="carte"><h2>Mes dernières réponses</h2>'+d.histo.map(function(x){
+      return '<div class="ligne"><span>'+esc(x.jour.slice(8,10)+'/'+x.jour.slice(5,7))+' · '+esc(x.heure)+'</span><span>'+(x.min>0?'+'+hm(x.min):'Refusé')+'</span></div>'}).join('')+'</div>';
+  }
+  $('contenu').innerHTML=h;
+  if(!window.PWA) google.script.run.withSuccessHandler(function(url){
+    if(!url) return;
+    var c=document.createElement('div'); c.className='carte';
+    c.innerHTML='<h2>Installer sur ton téléphone</h2><div class="doux">Ouvre cette page sur ton téléphone, touche le bouton, puis dans Chrome : ⋮ › Installer l\'appli.</div><a class="lien" href="'+url+'" target="_blank" rel="noopener">Ouvrir l\'appli téléphone</a>';
+    $('contenu').appendChild(c);
+  }).lienTelephone();
+}
+
+function graphique(s){
+  var W=520,H=170,b=28,max=Math.max(60,Math.max.apply(null,s.map(function(x){return x.min})))*1.12;
+  var pas=(W-10)/s.length, g='<svg viewBox="0 0 '+W+' '+(H+b)+'" width="100%" role="img" aria-label="Minutes par jour">';
+  s.forEach(function(x,i){
+    var h=x.min/max*H, hr=Math.min(x.rallonge,x.min)/max*H, X=5+i*pas+pas*.18, w=pas*.64, dernier=i===s.length-1;
+    g+='<rect x="'+X+'" y="'+(H-h)+'" width="'+w+'" height="'+h+'" rx="4" fill="var(--bleu)" opacity="'+(dernier?1:.55)+'"><title>'+x.jour+' : '+hm(x.min)+'</title></rect>';
+    if(hr>0) g+='<rect x="'+X+'" y="'+(H-h)+'" width="'+w+'" height="'+hr+'" rx="4" fill="var(--violet)"><title>Accordé en plus : '+hm(x.rallonge)+'</title></rect>';
+    g+='<text x="'+(X+w/2)+'" y="'+Math.max(11,H-h-4)+'" text-anchor="middle">'+(x.min?hm(x.min):'')+'</text>';
+    g+='<text x="'+(X+w/2)+'" y="'+(H+18)+'" text-anchor="middle"'+(dernier?' style="font-weight:700;fill:var(--txt)"':'')+'>'+x.jour+'</text>';
+  });
+  return g+'</svg>';
+}
+
+function rep(btn,id,min){
+  var bs=btn.parentNode.querySelectorAll('button'); bs.forEach(function(b){b.disabled=true});
+  google.script.run.withSuccessHandler(function(d){toast(min?('+'+hm(min)+' accordé'):'Demande refusée');afficher(d)})
+    .withFailureHandler(function(e){bs.forEach(function(b){b.disabled=false});erreur(e)}).repondre(id,min);
+}
+
+function afficherConnexion(d){
+  var p=$('etat'); p.className='pastille err'; p.textContent=d.expire?'Reconnexion':'Pas connecté';
+  google.script.run.withSuccessHandler(function(url){
+    $('contenu').innerHTML='<div class="carte"><h2>Connexion à Microsoft (une seule fois)</h2>'+
+      '<div>1. Touche le bouton ci-dessous et connecte-toi avec ton compte Microsoft de parent (celui de Family Safety).</div>'+
+      '<a class="lien" href="'+url+'" target="_blank" rel="noopener">Se connecter à Microsoft</a>'+
+      '<div>2. Tu arrives sur une page blanche. Copie toute son adresse (barre du haut) et colle-la ici :</div>'+
+      '<div style="margin-top:8px"><input id="adr" placeholder="https://login.live.com/oauth20_desktop.srf?code=…"></div>'+
+      '<div class="boutons"><button class="act" onclick="valider(this)">Valider</button></div></div>';
+  }).lienConnexion();
+}
+function valider(btn){
+  btn.disabled=true;
+  google.script.run.withSuccessHandler(function(d){toast('Connecté');afficher(d)})
+    .withFailureHandler(function(e){btn.disabled=false;erreur(e)}).connecter($('adr').value);
+}
+
+charger();
+setInterval(function(){if(document.visibilityState==='visible')charger()},120000);
+</script>
+</body>
+</html>
