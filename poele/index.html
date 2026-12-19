@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121110">
+<title>Poêle Vauxrenard</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#f4f1ed; --carte:#fff; --carte2:#f0ece7; --texte:#1d1b19; --doux:#77716a; --trait:#e5dfd8;
+  --feu:#e8642c; --feu2:#ff8a4c; --feuFond:#fde7db; --vert:#2f9e5b; --orange:#d98a00; --rouge:#d64545; --gris:#8a857f;
+  --ombre:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06); --r:22px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121110; --carte:#1f1d1b; --carte2:#2a2724; --texte:#f3f0ec; --doux:#a49e97; --trait:#34302c;
+  --feuFond:#3a2318; --ombre:0 1px 2px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--texte);
+  font-family:system-ui,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+.ecran{display:none;padding:14px 16px 120px;max-width:520px;margin:0 auto;animation:entre .18s ease}
+.ecran.vu{display:block}
+@keyframes entre{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.haut{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.haut h1{flex:1;margin:0;font-size:24px;font-weight:700;letter-spacing:-.3px}
+.puce{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:99px;background:var(--carte);
+  box-shadow:var(--ombre);font-size:14px;font-weight:650}
+.puce i{width:10px;height:10px;border-radius:50%;background:var(--gris)}
+.rond{width:44px;height:44px;border-radius:50%;background:var(--carte);box-shadow:var(--ombre);display:grid;place-items:center;color:var(--doux)}
+.rond:active,.gros:active,.tuile:active,.pas:active,.jour:active,.seg button:active{transform:scale(.96)}
+.bandeau{border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:15px;font-weight:550;display:none;align-items:center;gap:10px}
+.bandeau.rouge{background:#fde9e9;color:#8c2424}.bandeau.jaune{background:#fff2d6;color:#7a5200}
+@media (prefers-color-scheme:dark){.bandeau.rouge{background:#3b1d1d;color:#ffb4b4}.bandeau.jaune{background:#3a2e14;color:#ffd78a}}
+.carte{background:var(--carte);border-radius:var(--r);box-shadow:var(--ombre);padding:18px;margin-bottom:14px}
+.titre{font-size:13px;font-weight:700;color:var(--doux);text-transform:uppercase;letter-spacing:.7px;margin:4px 4px 10px}
+.cadran{position:relative;width:250px;height:250px;margin:4px auto 6px}
+.cadran svg{position:absolute;inset:0}
+.cadran .centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cadran .t{font-size:62px;font-weight:300;letter-spacing:-2px;line-height:1}
+.cadran .l{font-size:14px;color:var(--doux);margin-top:6px}
+.cadran .f{font-size:13px;color:var(--feu);margin-top:8px;font-weight:600;min-height:16px}
+.reglette{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pas{width:72px;height:72px;border-radius:50%;background:var(--carte2);font-size:36px;font-weight:300;display:grid;place-items:center}
+.reglette .val{text-align:center;flex:1}
+.reglette .val b{display:block;font-size:34px;font-weight:650;letter-spacing:-.5px}
+.reglette .val span{font-size:13px;color:var(--doux);font-weight:600}
+.reglette.petit .pas{width:58px;height:58px;font-size:30px}
+.reglette.petit .val b{font-size:26px}
+.gros{width:100%;height:84px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:14px;
+  font-size:21px;font-weight:700;margin-bottom:14px;box-shadow:var(--ombre);transition:background .2s}
+.gros.on{background:linear-gradient(135deg,var(--feu),var(--feu2));color:#fff}
+.gros.off{background:var(--carte);color:var(--texte)}
+.gros small{display:block;font-size:13px;font-weight:550;opacity:.85}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tuile{background:var(--carte);border-radius:18px;box-shadow:var(--ombre);height:104px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:650;color:var(--doux);border:2px solid transparent}
+.tuile.actif{border-color:var(--feu);color:var(--feu);background:var(--feuFond)}
+.aide{font-size:14px;color:var(--doux);margin:10px 4px 0;line-height:1.4}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.ligne + .ligne{border-top:1px solid var(--trait)}
+.ligne .nom{font-size:17px;font-weight:600}
+.ligne .sous{font-size:13px;color:var(--doux);margin-top:2px}
+.bascule{position:relative;width:64px;height:38px;flex:none}
+.bascule input{opacity:0;width:0;height:0;position:absolute}
+.bascule span{position:absolute;inset:0;background:var(--trait);border-radius:99px;transition:.2s}
+.bascule span:before{content:"";position:absolute;width:32px;height:32px;left:3px;top:3px;background:#fff;border-radius:50%;
+  transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.bascule input:checked+span{background:var(--feu)}
+.bascule input:checked+span:before{transform:translateX(26px)}
+.seg{display:flex;gap:6px;background:var(--carte2);border-radius:16px;padding:5px;margin-top:6px}
+.seg button{flex:1;height:52px;border-radius:12px;font-size:18px;font-weight:700;color:var(--doux)}
+.seg button.actif{background:var(--carte);color:var(--feu);box-shadow:var(--ombre)}
+.etiquette{display:flex;justify-content:space-between;font-size:13px;color:var(--doux);margin:14px 2px 0}
+.desactive{opacity:.4;pointer-events:none}
+.jours{display:grid;gap:8px}
+.jour{display:flex;align-items:center;gap:14px;background:var(--carte);border-radius:18px;box-shadow:var(--ombre);min-height:70px;padding:0 18px;text-align:left;width:100%}
+.jour .j{width:46px;font-size:17px;font-weight:700}
+.jour .h{flex:1;font-size:17px;font-weight:550}
+.jour.auj{outline:2px solid var(--feu)}
+.barre{display:block;position:relative;height:8px;border-radius:4px;background:var(--carte2);margin-top:6px;overflow:hidden}
+.barre i{position:absolute;top:0;bottom:0;background:var(--feu);border-radius:4px}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
+.feuille{position:fixed;left:0;right:0;bottom:0;background:var(--carte);border-radius:26px 26px 0 0;padding:10px 18px 28px;z-index:21;
+  transform:translateY(110%);transition:transform .25s ease;max-width:560px;margin:0 auto}
+.feuille.vu{transform:none}
+.feuille .poignee{width:44px;height:5px;border-radius:3px;background:var(--trait);margin:4px auto 14px}
+.feuille h2{margin:0 0 12px;font-size:21px}
+.creneau{background:var(--carte2);border-radius:18px;padding:14px;margin-bottom:10px}
+.creneau .ent{display:flex;justify-content:space-between;align-items:center;font-weight:650;font-size:16px}
+.heures{display:flex;gap:10px;margin-top:12px;align-items:center}
+.heures input{flex:1;min-width:0;height:58px;border-radius:14px;border:1px solid var(--trait);background:var(--carte);color:var(--texte);
+  font-size:22px;font-weight:600;text-align:center;font-family:inherit}
+.actions{display:grid;gap:10px;margin-top:14px}
+.btn{height:58px;border-radius:16px;font-size:17px;font-weight:700;background:var(--carte2)}
+.btn.principal{background:var(--feu);color:#fff}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mesure{background:var(--carte);border-radius:18px;box-shadow:var(--ombre);padding:14px 16px}
+.mesure b{display:block;font-size:22px;font-weight:650;letter-spacing:-.3px}
+.mesure span{font-size:13px;color:var(--doux)}
+.liste .ligne{min-height:52px;font-size:16px}
+.liste .ligne b{font-weight:650;text-align:right}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--carte);box-shadow:0 -1px 0 var(--trait);display:flex;justify-content:center;
+  padding:8px 8px calc(10px + env(safe-area-inset-bottom));z-index:10}
+nav .in{display:flex;width:100%;max-width:520px}
+nav button{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:650;color:var(--doux);border-radius:16px}
+nav button.vu{color:var(--feu)}
+nav button.vu .ic{background:var(--feuFond)}
+nav .ic{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#1d1b19;color:#fff;padding:12px 18px;
+  border-radius:14px;font-size:15px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+.toast.vu{opacity:.96;transform:translateX(-50%)}
+.charge{position:fixed;top:0;left:0;height:3px;background:var(--feu);width:0;z-index:40;transition:width .4s}
+.charge.vu{width:85%;transition:width 6s cubic-bezier(.1,.6,.2,1)}
+dialog{border:none;border-radius:24px;padding:22px;max-width:440px;width:92%;background:var(--carte);color:var(--texte)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 8px}
+dialog p{font-size:15px;line-height:1.45;margin:9px 0}
+svg{display:block}
+.cle{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;justify-content:center;padding:28px;max-width:520px;margin:0 auto}
+.cle h2{font-size:26px;margin:0 0 10px}
+.cle p{color:var(--doux);font-size:16px;line-height:1.45;margin:0 0 18px}
+.cle input{height:60px;border-radius:16px;border:1px solid var(--trait);background:var(--carte);color:var(--texte);font-size:17px;padding:0 16px;margin-bottom:12px;font-family:inherit;user-select:text;-webkit-user-select:text}
+</style>
+</head>
+<body>
+<div class="charge" id="charge"></div>
+<div class="cle" id="ecranCle">
+  <h2>Poêle Vauxrenard</h2>
+  <p>Première ouverture : colle ici la clé de l'appli (envoyée par Claude). Elle reste sur ce téléphone.</p>
+  <input id="champCle" placeholder="Clé de l'appli" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button class="btn principal" id="btnCle">Valider</button>
+</div>
+
+<section class="ecran vu" id="e-accueil">
+  <div class="haut">
+    <h1>Vauxrenard</h1>
+    <span class="puce" id="puce"><i></i><span>Lecture…</span></span>
+    <button class="rond" id="btnAide" aria-label="Aide"><b style="font-size:18px">?</b></button>
+  </div>
+  <div class="bandeau rouge" id="alerte"></div>
+  <div class="bandeau jaune" id="rappel"></div>
+  <div class="carte">
+    <div class="cadran">
+      <svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="108" fill="none" stroke="var(--carte2)" stroke-width="16" stroke-linecap="round" stroke-dasharray="509 679" transform="rotate(135 125 125)"/>
+        <circle id="arc" cx="125" cy="125" r="108" fill="none" stroke="url(#dg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 679" transform="rotate(135 125 125)" style="transition:stroke-dasharray .5s"/>
+        <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#e8642c"/></linearGradient></defs></svg>
+      <div class="centre"><div class="t" id="tPiece">–</div><div class="l">dans la pièce</div><div class="f" id="tFlamme"></div></div>
+    </div>
+    <div class="reglette" id="blocConsigne">
+      <button class="pas" data-pas="-0.5" aria-label="Baisser">−</button>
+      <div class="val"><b id="tConsigne">–</b><span id="lConsigne">CONSIGNE</span></div>
+      <button class="pas" data-pas="0.5" aria-label="Monter">+</button>
+    </div>
+  </div>
+  <button class="gros off" id="btnMarche">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+    <span><span id="txtMarche">…</span><small id="sousMarche"></small></span>
+  </button>
+  <p class="titre">Mode</p>
+  <div class="tuiles" id="modes">
+    <button class="tuile" data-m="0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Manuel</button>
+    <button class="tuile" data-m="1"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Auto</button>
+    <button class="tuile" data-m="2"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 1 1 4 0z"/><path d="M12 14v3"/></svg>Confort</button>
+  </div>
+  <p class="aide" id="aideMode"></p>
+  <div class="carte" id="blocPuissance" style="display:none;margin-top:14px">
+    <div class="reglette petit">
+      <button class="pas" data-puis="-5">−</button>
+      <div class="val"><b id="tPuissance">–</b><span>PUISSANCE</span></div>
+      <button class="pas" data-puis="5">+</button>
+    </div>
+  </div>
+</section>
+
+<section class="ecran" id="e-horaires">
+  <div class="haut"><h1>Horaires</h1></div>
+  <div class="carte">
+    <div class="ligne">
+      <div><div class="nom">Plages horaires</div><div class="sous" id="sousPlages"></div></div>
+      <label class="bascule"><input type="checkbox" id="plagesOn"><span></span></label>
+    </div>
+    <div class="ligne" style="display:block;padding:10px 0 4px">
+      <div class="nom">Température de maintien</div>
+      <div class="sous" style="margin:2px 0 10px">Hors des plages, en mode confort.</div>
+      <div class="reglette petit">
+        <button class="pas" data-maint="-1">−</button>
+        <div class="val"><b id="tMaintien">–</b></div>
+        <button class="pas" data-maint="1">+</button>
+      </div>
+    </div>
+  </div>
+  <p class="titre">Semaine · touche un jour pour le modifier</p>
+  <div class="jours" id="jours"></div>
+</section>
+
+<section class="ecran" id="e-reglages">
+  <div class="haut"><h1>Réglages</h1></div>
+  <p class="titre">Convection Multi Air</p>
+  <div class="carte" id="fan1"></div>
+  <div class="carte" id="fan2"></div>
+  <p class="titre">Hors gel</p>
+  <div class="carte">
+    <div class="ligne">
+      <div><div class="nom">Mode hors gel</div><div class="sous">Rallume le poêle si la pièce descend trop bas.</div></div>
+      <label class="bascule"><input type="checkbox" id="horsGel"><span></span></label>
+    </div>
+    <div class="ligne" style="display:block;padding:12px 0 2px" id="blocHG">
+      <div class="reglette petit">
+        <button class="pas" data-hg="-1">−</button>
+        <div class="val"><b id="tHG">–</b><span>SEUIL</span></div>
+        <button class="pas" data-hg="1">+</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ecran" id="e-infos">
+  <div class="haut"><h1>Infos</h1><button class="rond" id="btnActu" aria-label="Actualiser">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+  <div class="grille" id="grille"></div>
+  <p class="titre" style="margin-top:18px">Fonctionnement</p>
+  <div class="carte liste" id="lFonct"></div>
+  <p class="titre">Appareil</p>
+  <div class="carte liste" id="lApp"></div>
+  <p class="aide" style="text-align:center" id="maj"></p>
+</section>
+
+<div class="voile" id="voile"></div>
+<div class="feuille" id="feuille">
+  <div class="poignee"></div>
+  <h2 id="fTitre">Lundi</h2>
+  <div class="creneau"><div class="ent">1re plage<label class="bascule"><input type="checkbox" id="p1on"><span></span></label></div>
+    <div class="heures" id="p1h"><input type="time" id="p1a" step="900"><span>→</span><input type="time" id="p1b" step="900"></div></div>
+  <div class="creneau"><div class="ent">2e plage<label class="bascule"><input type="checkbox" id="p2on"><span></span></label></div>
+    <div class="heures" id="p2h"><input type="time" id="p2a" step="900"><span>→</span><input type="time" id="p2b" step="900"></div></div>
+  <div class="actions">
+    <button class="btn principal" id="fJour">Enregistrer ce jour</button>
+    <button class="btn" id="fSemaine">Pour lundi → vendredi</button>
+    <button class="btn" id="fTous">Pour toute la semaine</button>
+  </div>
+</div>
+
+<nav><div class="in">
+  <button class="vu" data-e="accueil"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 1-3 0 2 1 3 2 3 0-3-1-6 1-9z"/><path d="M6 21h12"/></svg></span>Poêle</button>
+  <button data-e="horaires"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Horaires</button>
+  <button data-e="reglages"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>Réglages</button>
+  <button data-e="infos"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>Infos</button>
+</div></nav>
+
+<div class="toast" id="toast"></div>
+
+<dialog id="lexique">
+  <h2>Mode d'emploi</h2>
+  <p><b>Cadran</b> : température de la pièce. L'arc se remplit à mesure qu'elle s'approche de la consigne.</p>
+  <p><b>− et +</b> : changent la consigne d'un demi-degré. L'envoi part 1,5 seconde après ta dernière touche.</p>
+  <p><b>Gros bouton</b> : orange = poêle en marche (une touche l'éteint) ; blanc = éteint (une touche l'allume).</p>
+  <p><b>Manuel</b> : chauffe à la puissance choisie. <b>Auto</b> : suit les plages horaires. <b>Confort</b> : chauffe jusqu'à la consigne puis veille, et tombe à la température de maintien hors des plages.</p>
+  <p><b>Horaires</b> : deux plages possibles par jour. Touche un jour pour le changer, ou recopie-le sur toute la semaine.</p>
+  <p><b>Multi Air</b> : degré = force de la soufflerie (0 à 5) ; étendue = réglage de répartition de l'air chaud, comme sur le site Rika.</p>
+  <p><b>Pastille</b> : verte en chauffe, grise éteint ou en veille, orange allumage ou nettoyage, rouge problème ou hors ligne.</p>
+  <button class="btn principal" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Compris</button>
+</dialog>
+
+<script>
+var E = null, envoiT = null, local = {};
+var JOURS = [['Mon','Lundi','Lun'],['Tue','Mardi','Mar'],['Wed','Mercredi','Mer'],['Thu','Jeudi','Jeu'],['Fri','Vendredi','Ven'],['Sat','Samedi','Sam'],['Sun','Dimanche','Dim']];
+var $ = function (id) { return document.getElementById(id); };
+var tous = function (sel) { return [].slice.call(document.querySelectorAll(sel)); };
+
+function vibre() { if (navigator.vibrate) navigator.vibrate(12); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('vu'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove('vu'); }, 2400); }
+function charge(b) { $('charge').classList.toggle('vu', b); }
+function deg(v, d) { return v == null || isNaN(v) ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',') + (d === false ? '°' : ' °C'); }
+function hhmm(v) { return v.slice(0, 2) + ':' + v.slice(2, 4); }
+function joli(h) { return +h.slice(0, 2) + ':' + h.slice(3, 5); }
+
+var API = 'https://script.google.com/macros/s/AKfycbyKOT2P-GJuR7vWLXcSbrHP9-7MVOqAvrORkzladpYjCpQgqvUxUvgOnm4xlOPX07OLSw/exec';
+var CLE_LS = 'poele.cle';
+function appel(corps, ok) {
+  corps.k = localStorage.getItem(CLE_LS) || '';
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corps), redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.ok) return ok(j.etat);
+      if (/Clé refusée/.test(j.erreur)) { localStorage.removeItem(CLE_LS); montrerCle(); }
+      erreur({ message: j.erreur });
+    })
+    .catch(function () { erreur({ message: 'Pas de connexion internet' }); });
+}
+function lire(silence) {
+  if (!localStorage.getItem(CLE_LS)) return montrerCle();
+  if (!silence) charge(true);
+  appel({ api: 'etat' }, afficher);
+}
+function envoyer(ch, msg) {
+  charge(true); vibre();
+  appel({ api: 'commande', ch: ch }, function (e) { afficher(e); toast(msg); });
+}
+function montrerCle() { $('ecranCle').style.display = 'flex'; }
+function erreur(e) { charge(false); toast(e && e.message ? e.message : 'Pas de connexion'); puce('rouge', 'Erreur'); }
+function puce(c, t) { $('puce').querySelector('i').style.background = 'var(--' + c + ')'; $('puce').querySelector('span').textContent = t; }
+
+function afficher(e) {
+  E = e; charge(false); local = {};
+  var c = e.c || {};
+  puce(e.alerte ? 'rouge' : e.etat === 'En chauffe' ? 'vert' : /Allumage|Démarrage|Nettoyage|Extinction/.test(e.etat) ? 'orange' : 'gris', e.etat);
+  $('alerte').style.display = e.alerte ? 'flex' : 'none'; $('alerte').textContent = e.alerte || '';
+  $('rappel').style.display = e.rappel ? 'flex' : 'none'; $('rappel').textContent = e.rappel || '';
+
+  $('tPiece').textContent = deg(e.tempPiece, false);
+  $('tFlamme').textContent = e.tempFlamme > 60 ? 'Flamme ' + Math.round(e.tempFlamme) + ' °C' : '';
+  var ratio = e.consigne ? Math.max(0, Math.min(1, (e.tempPiece - 10) / (e.consigne - 10))) : 0;
+  $('arc').setAttribute('stroke-dasharray', (509 * ratio) + ' 679');
+  $('tConsigne').textContent = deg(e.consigne);
+  $('blocConsigne').classList.toggle('desactive', e.mode === 0);
+  $('lConsigne').textContent = e.mode === 0 ? 'CONSIGNE (SANS EFFET EN MANUEL)' : 'CONSIGNE';
+  $('btnMarche').className = 'gros ' + (e.allume ? 'on' : 'off');
+  $('txtMarche').textContent = e.allume ? 'En marche' : 'Éteint';
+  $('sousMarche').textContent = e.allume ? 'Toucher pour éteindre' : 'Toucher pour allumer';
+  tous('#modes .tuile').forEach(function (b) { b.classList.toggle('actif', +b.dataset.m === e.mode); });
+  var a = ['Chauffe à puissance fixe, sans regarder la température.', 'Suit les plages horaires.', 'Chauffe jusqu\'à la consigne, puis se met en veille.'][e.mode] || '';
+  if (e.mode !== 0 && e.plagesActives && e.plage) a += ' Aujourd\'hui : ' + e.plage + ', ' + deg(e.reduit) + ' en dehors.';
+  $('aideMode').textContent = a;
+  $('blocPuissance').style.display = e.mode === 0 ? 'block' : 'none';
+  $('tPuissance').textContent = (e.puissance || '–') + ' %';
+
+  $('plagesOn').checked = !!c.heatingTimesActiveForComfort;
+  $('sousPlages').textContent = c.heatingTimesActiveForComfort ? 'Actives en mode confort' : 'Désactivées en mode confort';
+  $('tMaintien').textContent = deg(+c.setBackTemperature);
+  var auj = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
+  $('jours').innerHTML = JOURS.map(function (j) {
+    var p = [c['heatingTime' + j[0] + '1'], c['heatingTime' + j[0] + '2']].filter(function (v) { return v && v !== '00000000'; });
+    var txt = p.length ? p.map(function (v) { return joli(hhmm(v)) + ' – ' + joli(hhmm(v.slice(4))); }).join('  ·  ') : 'Pas de chauffe';
+    var barres = p.map(function (v) { var d = +v.slice(0, 2) * 60 + +v.slice(2, 4), f = +v.slice(4, 6) * 60 + +v.slice(6, 8); return '<i style="left:' + (d / 14.4) + '%;width:' + ((f - d) / 14.4) + '%"></i>'; }).join('');
+    return '<button class="jour' + (j[0] === auj ? ' auj' : '') + '" data-j="' + j[0] + '"><span class="j">' + j[2] + '</span><span class="h">' + txt + '<span class="barre">' + barres + '</span></span>' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--doux)"><path d="M9 6l6 6-6 6"/></svg></button>';
+  }).join('');
+  tous('#jours .jour').forEach(function (b) { b.onclick = function () { ouvrirJour(b.dataset.j); }; });
+
+  [1, 2].forEach(function (n) {
+    var on = !!c['convectionFan' + n + 'Active'], niv = +c['convectionFan' + n + 'Level'], et = +c['convectionFan' + n + 'Area'];
+    $('fan' + n).innerHTML =
+      '<div class="ligne"><div><div class="nom">Multi Air ' + n + '</div><div class="sous">' + (on ? 'Soufflerie active' : 'Arrêtée') + '</div></div>' +
+      '<label class="bascule"><input type="checkbox" data-fan="' + n + '" ' + (on ? 'checked' : '') + '><span></span></label></div>' +
+      '<div class="' + (on ? '' : 'desactive') + '"><div class="etiquette"><span>Degré</span><span>' + niv + ' / 5</span></div>' +
+      '<div class="seg" data-niv="' + n + '">' + [0, 1, 2, 3, 4, 5].map(function (v) { return '<button data-v="' + v + '" class="' + (v === niv ? 'actif' : '') + '">' + v + '</button>'; }).join('') + '</div>' +
+      '<div class="etiquette"><span>Étendue</span><span>' + (et > 0 ? '+' : '') + et + ' %</span></div>' +
+      '<div class="seg" data-et="' + n + '">' + [-30, -15, 0, 15, 30].map(function (v) { return '<button data-v="' + v + '" class="' + (v === et ? 'actif' : '') + '" style="font-size:16px">' + (v > 0 ? '+' : '') + v + '</button>'; }).join('') + '</div></div>';
+  });
+  tous('[data-fan]').forEach(function (i) { i.onchange = function () { var o = {}; o['convectionFan' + i.dataset.fan + 'Active'] = i.checked; envoyer(o, 'Multi Air ' + i.dataset.fan + (i.checked ? ' activé' : ' arrêté')); }; });
+  tous('[data-niv] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.dataset.niv, o = {}; o['convectionFan' + n + 'Level'] = +b.dataset.v; envoyer(o, 'Multi Air ' + n + ' : degré ' + b.dataset.v); }; });
+  tous('[data-et] button').forEach(function (b) { b.onclick = function () { var n = b.parentNode.dataset.et, o = {}; o['convectionFan' + n + 'Area'] = +b.dataset.v; envoyer(o, 'Multi Air ' + n + ' : étendue ' + b.dataset.v + ' %'); }; });
+  $('horsGel').checked = !!c.frostProtectionActive;
+  $('blocHG').classList.toggle('desactive', !c.frostProtectionActive);
+  $('tHG').textContent = deg(+c.frostProtectionTemperature);
+
+  var s = e.s || {};
+  var m = function (v, u) { return v == null ? '–' : Number(v).toLocaleString('fr-FR') + (u ? ' ' + u : ''); };
+  $('grille').innerHTML = [
+    [deg(e.tempPiece), 'pièce'], [e.tempFlamme == null ? '–' : Math.round(e.tempFlamme) + ' °C', 'flamme'],
+    [m(s.parameterFeedRateTotal, 'kg'), 'granulés brûlés'], [s.parameterFeedRateService < 0 ? 'dépassé de ' + (-s.parameterFeedRateService) + ' kg' : m(s.parameterFeedRateService, 'kg'), 'avant entretien'],
+    [m(s.parameterRuntimePellets, 'h'), 'heures de chauffe'], [m(s.parameterOnOffCycles), 'allumages']
+  ].map(function (x) { return '<div class="mesure"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+  var lig = function (a, b) { return '<div class="ligne"><span>' + a + '</span><b>' + b + '</b></div>'; };
+  $('lFonct').innerHTML = lig('État', e.etat) + lig('Ventilateur de fumées', m(s.outputIDFan, 'tr/min')) + lig('Vis d\'alimentation', s.outputDischargeMotor == null ? '–' : Math.round(s.outputDischargeMotor / 10) + ' %') +
+    lig('Allumeur', s.outputIgnition ? 'en marche' : 'arrêté') + lig('Demande externe', s.inputExternalRequest ? 'oui' : 'non');
+  var w = +s.statusWifiStrength;
+  $('lApp').innerHTML = lig('Modèle', e.modele || '–') + lig('Wi-Fi', isNaN(w) ? '–' : (w > -60 ? 'excellent' : w > -70 ? 'bon' : w > -80 ? 'faible' : 'très faible') + ' (' + w + ' dBm)') +
+    lig('Dernier contact', e.vuIlYA === 0 ? 'à l\'instant' : 'il y a ' + e.vuIlYA + ' min') +
+    lig('Logiciel poêle / écran', (s.parameterVersionMainBoard || '–') + ' / ' + (s.parameterVersionTFT || '–'));
+  $('maj').textContent = 'Mis à jour à ' + new Date(e.lu).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' · actualisation chaque minute';
+}
+
+var jourOuvert = null;
+function ouvrirJour(j) {
+  jourOuvert = j; vibre();
+  var c = E.c; $('fTitre').textContent = JOURS.filter(function (x) { return x[0] === j; })[0][1];
+  [1, 2].forEach(function (n) {
+    var v = c['heatingTime' + j + n] || '00000000', on = v !== '00000000';
+    $('p' + n + 'on').checked = on;
+    $('p' + n + 'a').value = on ? hhmm(v) : (n === 1 ? '07:00' : '17:00');
+    $('p' + n + 'b').value = on ? hhmm(v.slice(4)) : (n === 1 ? '09:00' : '22:00');
+    $('p' + n + 'h').classList.toggle('desactive', !on);
+  });
+  $('voile').style.display = 'block'; requestAnimationFrame(function () { $('feuille').classList.add('vu'); });
+}
+function fermer() { $('feuille').classList.remove('vu'); setTimeout(function () { $('voile').style.display = 'none'; }, 250); }
+function lirePlages() {
+  var r = [];
+  for (var n = 1; n <= 2; n++) {
+    if (!$('p' + n + 'on').checked) { r.push('00000000'); continue; }
+    var a = $('p' + n + 'a').value, b = $('p' + n + 'b').value;
+    if (!a || !b || b <= a) { toast('Plage ' + n + ' : la fin doit être après le début'); return null; }
+    r.push(a.replace(':', '') + b.replace(':', ''));
+  }
+  return r;
+}
+function enregistrer(jours, msg) {
+  var p = lirePlages(); if (!p) return;
+  var o = {}; jours.forEach(function (j) { o['heatingTime' + j + '1'] = p[0]; o['heatingTime' + j + '2'] = p[1]; });
+  fermer(); envoyer(o, msg);
+}
+[1, 2].forEach(function (n) { $('p' + n + 'on').onchange = function () { $('p' + n + 'h').classList.toggle('desactive', !this.checked); }; });
+$('fJour').onclick = function () { enregistrer([jourOuvert], 'Horaires du ' + $('fTitre').textContent.toLowerCase() + ' enregistrés'); };
+$('fSemaine').onclick = function () { enregistrer(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], 'Horaires lundi → vendredi enregistrés'); };
+$('fTous').onclick = function () { enregistrer(JOURS.map(function (j) { return j[0]; }), 'Horaires de la semaine enregistrés'); };
+$('voile').onclick = fermer;
+
+function stepper(sel, cle, min, max, base, champ, fmt, etiquette) {
+  tous(sel).forEach(function (b) { b.onclick = function () {
+    if (!E) return; vibre();
+    var pas = +b.getAttribute(sel.slice(1, -1));
+    local[cle] = Math.max(min, Math.min(max, (local[cle] != null ? local[cle] : base()) + pas));
+    $(fmt[0]).textContent = fmt[1](local[cle]);
+    var o = {}; o[champ] = local[cle];
+    plusTard(o, etiquette + ' : ' + fmt[1](local[cle]));
+  }; });
+}
+stepper('[data-pas]', 'consigne', 14, 28, function () { return E.consigne || 20; }, 'targetTemperature', ['tConsigne', deg], 'Consigne');
+stepper('[data-puis]', 'puis', 30, 100, function () { return E.puissance || 30; }, 'heatingPower', ['tPuissance', function (v) { return v + ' %'; }], 'Puissance');
+stepper('[data-maint]', 'maint', 12, 20, function () { return +E.c.setBackTemperature || 13; }, 'setBackTemperature', ['tMaintien', deg], 'Maintien');
+stepper('[data-hg]', 'hg', 4, 10, function () { return +E.c.frostProtectionTemperature || 4; }, 'frostProtectionTemperature', ['tHG', deg], 'Hors gel');
+
+$('btnMarche').onclick = function () { if (E) envoyer({ onOff: !E.allume }, E.allume ? 'Poêle éteint' : 'Poêle allumé'); };
+tous('#modes .tuile').forEach(function (b) { b.onclick = function () { envoyer({ operatingMode: +b.dataset.m }, 'Mode ' + b.textContent.trim().toLowerCase()); }; });
+$('plagesOn').onchange = function () { envoyer({ heatingTimesActiveForComfort: this.checked }, this.checked ? 'Plages horaires activées' : 'Plages horaires désactivées'); };
+$('horsGel').onchange = function () { envoyer({ frostProtectionActive: this.checked }, this.checked ? 'Hors gel activé' : 'Hors gel désactivé'); };
+$('btnActu').onclick = function () { vibre(); lire(false); };
+$('btnAide').onclick = function () { $('lexique').showModal(); };
+tous('nav button').forEach(function (b) { b.onclick = function () {
+  vibre();
+  tous('nav button').forEach(function (x) { x.classList.toggle('vu', x === b); });
+  tous('.ecran').forEach(function (s) { s.classList.toggle('vu', s.id === 'e-' + b.dataset.e); });
+  window.scrollTo(0, 0);
+}; });
+
+document.addEventListener('visibilitychange', function () { if (!document.hidden) lire(true); });
+setInterval(function () { if (!document.hidden && !$('feuille').classList.contains('vu')) lire(true); }, 60000);
+$('btnCle').onclick = function () {
+  var k = $('champCle').value.trim();
+  if (k.length < 20) return toast('Clé trop courte : recolle-la en entier');
+  localStorage.setItem(CLE_LS, k); $('ecranCle').style.display = 'none'; lire(false);
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+lire(false);
+</script>
+</body>
+</html>
