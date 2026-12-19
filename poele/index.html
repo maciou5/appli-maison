@@ -301,6 +301,7 @@ function envoyer(ch, msg) {
   charge(true); vibre();
   appel({ api: 'commande', ch: ch }, function (e) { afficher(e); toast(msg); });
 }
+function plusTard(ch, msg) { clearTimeout(envoiT); envoiT = setTimeout(function () { envoyer(ch, msg); }, 1500); }
 function montrerCle() { $('ecranCle').style.display = 'flex'; }
 function erreur(e) { charge(false); toast(e && e.message ? e.message : 'Pas de connexion'); puce('rouge', 'Erreur'); }
 function puce(c, t) { $('puce').querySelector('i').style.background = 'var(--' + c + ')'; $('puce').querySelector('span').textContent = t; }
