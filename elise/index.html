@@ -53,6 +53,24 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   button.non{background:transparent;color:var(--rouge);border:1px solid var(--rouge)}
   button:disabled{opacity:.5}
   .gros{font-size:34px;font-weight:700;line-height:1}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .nav h2{flex:1;text-align:center;margin:0 0 6px}
+  .fl{border:0;background:transparent;color:var(--bleu);font-size:26px;line-height:1;padding:2px 12px;cursor:pointer;border-radius:8px}
+  .fl:disabled{opacity:.25;cursor:default}
+  .seg{display:flex;background:var(--carte);border-radius:12px;padding:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .seg button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;padding:8px;border-radius:9px;cursor:pointer}
+  .seg button.on{background:var(--bleu);color:#fff;font-weight:600}
+  .site2 summary{list-style:none;cursor:pointer}.site2 summary::-webkit-details-marker{display:none}
+  .site2[open] > summary .fleche{display:inline-block;transform:rotate(90deg)}
+  .pages{margin:2px 0 6px 14px}
+  .page{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
+  .page a{color:var(--bleu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+  .page span{white-space:nowrap}
+  .parjour{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 6px}
+  .parjour span{font-size:11px;background:var(--trait);border-radius:6px;padding:2px 6px;display:flex;gap:4px}
+  .parjour span.zero{opacity:.45}
+  .cam{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.camleg{flex:1;min-width:180px}.camleg .ligne span:last-child{white-space:nowrap}
+  .pt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
   .ligne{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--trait)}
   .ligne:first-child{border-top:0}
   .barre{height:6px;border-radius:3px;background:var(--bleu);margin-top:3px}
@@ -98,6 +116,64 @@ function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTi
 function hm(m){if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;return h+' h'+(r?(' '+(r<10?'0':'')+r):'')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
+var JOUR=0, DJ=null, VUE='jour', SEM=null;
+function voirVue(v){
+  VUE=v;
+  if(v==='semaine'&&!SEM){ $('etat').textContent='…'; afficher(E);
+    google.script.run.withSuccessHandler(function(r){SEM=r;afficher(E)}).withFailureHandler(erreur).semaineDetail(); return; }
+  afficher(E);
+}
+function pct(m,base){return base?Math.round(m/base*100):0}
+var COUL=['#2f6fed','#7c5cff','#16a34a','#f59e0b','#ef4444','#0ea5e9','#94a3b8'];
+function camembert(apps,base){
+  var top=apps.slice(0,6), autres=apps.slice(6).reduce(function(t,a){return t+a.min},0), parts=top.map(function(a){return{nom:a.nom,min:a.min}});
+  if(autres>0) parts.push({nom:'Autres',min:autres});
+  var somme=parts.reduce(function(t,a){return t+a.min},0); base=Math.max(base,somme);
+  if(!somme) return '';
+  var R=60,C=70,ang=-Math.PI/2,g='<svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Répartition du temps">';
+  parts.forEach(function(p,i){var a=p.min/base*2*Math.PI; if(a>=2*Math.PI-1e-6){g+='<circle cx="70" cy="70" r="60" fill="'+COUL[i%7]+'"/>';ang+=a;return}
+    var x1=C+R*Math.cos(ang),y1=C+R*Math.sin(ang),x2=C+R*Math.cos(ang+a),y2=C+R*Math.sin(ang+a);
+    g+='<path d="M70 70L'+x1.toFixed(1)+' '+y1.toFixed(1)+'A60 60 0 '+(a>Math.PI?1:0)+' 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+'Z" fill="'+COUL[i%7]+'"><title>'+esc(p.nom)+' : '+hm(p.min)+'</title></path>'; ang+=a});
+  if(base>somme) g+='';
+  g+='<circle cx="70" cy="70" r="30" fill="var(--carte)"/></svg>';
+  var leg=parts.map(function(p,i){return '<div class="ligne"><span><i class="pt" style="background:'+COUL[i%7]+'"></i>'+esc(p.nom)+'</span><span>'+hm(p.min)+' · <b>'+pct(p.min,base)+' %</b></span></div>'}).join('');
+  return '<div class="carte"><h2>Résumé</h2><div class="cam">'+g+'<div class="camleg">'+leg+'</div></div></div>';
+}
+function lienPage(pg){
+  var court=pg.url.replace(/^https?:\/\/(www\.)?/,'').replace(/[?#].*$/,'');
+  return '<div class="page"><a href="'+esc(pg.url)+'" target="_blank" rel="noopener">'+esc(pg.titre||court)+'</a><span class="doux">'+(pg.n>1?pg.n+'× · ':'')+esc(pg.derniere||'')+'</span></div>';
+}
+function siteHtml(x,jours){
+  var tete='<span'+(x.bloque?' class="bloque"':'')+'><span class="fleche">▸</span> '+esc(x.site)+(x.bloque?' · bloqué':'')+'</span><span class="doux">'+x.visites+' visite'+(x.visites>1?'s':'')+(x.derniere&&!jours?' · '+esc(x.derniere):'')+'</span>';
+  var corps='';
+  if(jours&&x.parJour) corps+='<div class="parjour">'+x.parJour.map(function(c,i){return '<span class="'+(c?'':'zero')+'">'+esc(jours[i].court)+'<b>'+c+'</b></span>'}).join('')+'</div>';
+  corps+=(x.pages&&x.pages.length)?x.pages.map(lienPage).join(''):'<div class="doux">Pas de détail de pages.</div>';
+  return '<details class="site2"><summary class="site">'+tete+'</summary><div class="pages">'+corps+'</div></details>';
+}
+function carteApps(titre,apps,sites,total,jours){
+  if(!apps.length) return '';
+  var max=apps[0].min||1, base=Math.max(total,apps.reduce(function(t,a){return t+a.min},0)); sites=sites||[];
+  return '<div class="carte"><h2>Applis · '+esc(titre)+'</h2>'+apps.map(function(a){
+    var nav=/edge|chrome/i.test(a.nom);
+    var tete='<div style="display:flex;justify-content:space-between"><span>'+(nav?'<span class="fleche">▸</span> ':'')+esc(a.nom)+'</span><span class="doux">'+hm(a.min)+' · '+pct(a.min,base)+' %</span></div><div class="barre" style="width:'+Math.max(3,a.min/max*100)+'%"></div>';
+    if(!nav) return '<div class="ligne" style="display:block">'+tete+'</div>';
+    var liste=/chrome/i.test(a.nom)?'<div class="doux">Microsoft ne suit les sites que dans Edge : rien à afficher pour Chrome.</div>':
+      (sites.length?sites.map(function(x){return siteHtml(x,jours)}).join(''):'<div class="doux">Aucun site enregistré.</div>');
+    return '<details class="ligne" style="display:block"><summary>'+tete+'</summary><div class="sites">'+liste+'</div></details>'}).join('')+'</div>'+camembert(apps,base);
+}
+function vueSemaine(d){
+  if(!SEM) return '<div class="carte"><div class="doux">Chargement des 7 derniers jours…</div></div>';
+  var h='<div class="carte"><h2>7 derniers jours · '+esc(SEM.jours[0].court)+' → '+esc(SEM.jours[6].court)+'</h2><div class="gros">'+hm(SEM.total)+'</div><div class="doux">Soit '+hm(SEM.moyenne)+' par jour en moyenne</div></div>';
+  h+='<div class="carte"><h2>Par jour</h2>'+graphique(d.semaine)+'</div>';
+  h+=carteApps('7 jours',SEM.apps,SEM.sites,SEM.total,SEM.jours);
+  return h;
+}
+function voirJour(n){
+  n=Math.max(0,Math.min(29,n)); JOUR=n; VUE='jour';
+  if(n===0){DJ=null;return afficher(E)}
+  $('etat').textContent='…';
+  google.script.run.withSuccessHandler(function(r){if(JOUR!==r.decalage)return;DJ=r;afficher(E)}).withFailureHandler(erreur).jour(n);
+}
 function charger(){
   $('etat').textContent='…';
   google.script.run.withSuccessHandler(afficher).withFailureHandler(erreur).etat();
@@ -117,23 +193,20 @@ function afficher(d){
       [15,30,60].map(function(m){return '<button class="act" onclick="rep(this,\''+esc(x.id)+'\','+m+')">+'+(m<60?m:'1 h')+'</button>'}).join('')+
       '<button class="act non" onclick="rep(this,\''+esc(x.id)+'\',0)">Refuser</button></div></div>';
   });
-  h+='<div class="carte"><h2>Aujourd\'hui · mis à jour à '+esc(d.maj)+'</h2><div class="gros">'+hm(d.aujourdHui)+'</div>'+
-     '<div class="doux">Moyenne des 6 jours précédents : '+hm(d.moyenne)+' par jour</div>';
-  if(d.appareils.length>1) h+='<div style="margin-top:8px">'+d.appareils.map(function(a){return '<div class="ligne"><span>'+esc(a.nom)+'</span><span>'+hm(a.min)+'</span></div>'}).join('')+'</div>';
+  h+='<div class="seg"><button class="'+(VUE==='jour'?'on':'')+'" onclick="voirVue(\'jour\')">Un jour</button><button class="'+(VUE==='semaine'?'on':'')+'" onclick="voirVue(\'semaine\')">7 jours d\'un coup</button></div>';
+  if(VUE==='semaine'){ $('contenu').innerHTML=h+vueSemaine(d); return; }
+  var passe=JOUR>0&&DJ&&DJ.decalage===JOUR;
+  var v=passe?{total:DJ.total,appareils:DJ.appareils,apps:DJ.apps,sites:DJ.sites}:{total:d.aujourdHui,appareils:d.appareils,apps:d.apps,sites:d.sites};
+  h+='<div class="carte"><div class="nav"><button class="fl" onclick="voirJour(JOUR+1)"'+(JOUR>=29?' disabled':'')+' aria-label="Jour d\'avant">‹</button>'+
+     '<h2>'+(passe?esc(DJ.libelle):'Aujourd\'hui · mis à jour à '+esc(d.maj))+'</h2>'+
+     '<button class="fl" onclick="voirJour(JOUR-1)"'+(JOUR<=0?' disabled':'')+' aria-label="Jour suivant">›</button></div>'+
+     '<div class="gros">'+hm(v.total)+'</div>'+
+     (passe?'<div class="doux"><a href="#" style="color:var(--bleu)" onclick="voirJour(0);return false">Revenir à aujourd\'hui</a></div>':'<div class="doux">Moyenne des 6 jours précédents : '+hm(d.moyenne)+' par jour</div>');
+  if(v.appareils.length>1) h+='<div style="margin-top:8px">'+v.appareils.map(function(a){return '<div class="ligne"><span>'+esc(a.nom)+'</span><span>'+hm(a.min)+'</span></div>'}).join('')+'</div>';
   h+='</div>';
   h+='<div class="carte"><h2>7 derniers jours</h2>'+graphique(d.semaine)+
      '<div class="legende"><span><i style="background:var(--bleu)"></i>Écran</span><span><i style="background:var(--violet)"></i>Dont temps accordé en plus</span></div></div>';
-  if(d.apps.length){
-    var max=d.apps[0].min||1;
-    var sites=d.sites||[];
-    h+='<div class="carte"><h2>Applis du jour</h2>'+d.apps.map(function(a){
-      var nav=/edge|chrome/i.test(a.nom);
-      var tete='<div style="display:flex;justify-content:space-between"><span>'+(nav?'<span class="fleche">▸</span> ':'')+esc(a.nom)+'</span><span class="doux">'+hm(a.min)+'</span></div><div class="barre" style="width:'+Math.max(3,a.min/max*100)+'%"></div>';
-      if(!nav) return '<div class="ligne" style="display:block">'+tete+'</div>';
-      var liste=/chrome/i.test(a.nom)?'<div class="doux">Microsoft ne suit les sites que dans Edge : rien à afficher pour Chrome.</div>':
-        (sites.length?sites.map(function(x){return '<div class="site"><span'+(x.bloque?' class="bloque"':'')+'>'+esc(x.site)+(x.bloque?' · bloqué':'')+'</span><span class="doux">'+x.visites+' visite'+(x.visites>1?'s':'')+(x.derniere?' · '+esc(x.derniere):'')+'</span></div>'}).join(''):'<div class="doux">Aucun site enregistré aujourd\'hui.</div>');
-      return '<details class="ligne" style="display:block"><summary>'+tete+'</summary><div class="sites">'+liste+'</div></details>'}).join('')+'</div>';
-  }
+  h+=carteApps(passe?DJ.libelle:'aujourd\'hui', v.apps, v.sites, v.total, null);
   if(d.histo.length){
     h+='<div class="carte"><h2>Mes dernières réponses</h2>'+d.histo.map(function(x){
       return '<div class="ligne"><span>'+esc(x.jour.slice(8,10)+'/'+x.jour.slice(5,7))+' · '+esc(x.heure)+'</span><span>'+(x.min>0?'+'+hm(x.min):'Refusé')+'</span></div>'}).join('')+'</div>';
@@ -145,14 +218,24 @@ function afficher(d){
     c.innerHTML='<h2>Installer sur ton téléphone</h2><div class="doux">Ouvre cette page sur ton téléphone, touche le bouton, puis dans Chrome : ⋮ › Installer l\'appli.</div><a class="lien" href="'+url+'" target="_blank" rel="noopener">Ouvrir l\'appli téléphone</a>';
     $('contenu').appendChild(c);
   }).lienTelephone();
+  if(!window.PWA){ var carteW=function(t){ window.TXT_WIDGET=t;
+    var c=document.createElement('div'); c.className='carte';
+    c.innerHTML='<h2>Widget sur l\'écran d\'accueil</h2><div class="doux">Sur ton téléphone : touche Copier, ouvre l\'appli Claude, colle dans une nouvelle conversation, puis touche « Ajouter à l\'écran d\'accueil ».</div><textarea id="txtWidget" readonly style="width:100%;height:70px;margin-top:8px;font-size:12px;border-radius:8px;border:1px solid var(--trait,#ccc);background:transparent;color:inherit;padding:6px;box-sizing:border-box"></textarea><a class="lien" href="#" id="btnWidget">Copier</a>';
+    $('contenu').appendChild(c);
+    var ta=$('txtWidget'); ta.value=t;
+    $('btnWidget').onclick=function(ev){ev.preventDefault(); ta.focus(); ta.select(); var ok=false; try{ok=document.execCommand('copy')}catch(x){}
+      if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){},function(){})}
+      this.textContent=ok?'Copié ✓':'Sélectionné : appuie longuement puis Copier';};
+  }; if(window.TXT_WIDGET) carteW(window.TXT_WIDGET); else google.script.run.withSuccessHandler(carteW).demandeWidget(); }
 }
 
 function graphique(s){
   var W=520,H=170,b=28,max=Math.max(60,Math.max.apply(null,s.map(function(x){return x.min})))*1.12;
   var pas=(W-10)/s.length, g='<svg viewBox="0 0 '+W+' '+(H+b)+'" width="100%" role="img" aria-label="Minutes par jour">';
   s.forEach(function(x,i){
-    var h=x.min/max*H, hr=Math.min(x.rallonge,x.min)/max*H, X=5+i*pas+pas*.18, w=pas*.64, dernier=i===s.length-1;
-    g+='<rect x="'+X+'" y="'+(H-h)+'" width="'+w+'" height="'+h+'" rx="4" fill="var(--bleu)" opacity="'+(dernier?1:.55)+'"><title>'+x.jour+' : '+hm(x.min)+'</title></rect>';
+    var h=x.min/max*H, hr=Math.min(x.rallonge,x.min)/max*H, X=5+i*pas+pas*.18, w=pas*.64, dernier=i===s.length-1-JOUR;
+    g+='<rect x="'+(X-4)+'" y="0" width="'+(w+8)+'" height="'+(H+b)+'" fill="transparent" style="cursor:pointer" onclick="voirJour('+(s.length-1-i)+')"></rect>';
+    g+='<rect x="'+X+'" y="'+(H-h)+'" width="'+w+'" height="'+h+'" rx="4" fill="var(--bleu)" opacity="'+(dernier?1:.55)+'" style="cursor:pointer" onclick="voirJour('+(s.length-1-i)+')"><title>'+x.jour+' : '+hm(x.min)+'</title></rect>';
     if(hr>0) g+='<rect x="'+X+'" y="'+(H-h)+'" width="'+w+'" height="'+hr+'" rx="4" fill="var(--violet)"><title>Accordé en plus : '+hm(x.rallonge)+'</title></rect>';
     g+='<text x="'+(X+w/2)+'" y="'+Math.max(11,H-h-4)+'" text-anchor="middle">'+(x.min?hm(x.min):'')+'</text>';
     g+='<text x="'+(X+w/2)+'" y="'+(H+18)+'" text-anchor="middle"'+(dernier?' style="font-weight:700;fill:var(--txt)"':'')+'>'+x.jour+'</text>';
