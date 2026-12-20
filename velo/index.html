@@ -2090,7 +2090,7 @@ const HT = {
     tq:[[1,"Axe traversant","roue arrière, côté chaîne","15 N·m","6 mm"],[2,"Pieds du KICKR","dessous, 4 vis","10 N·m","6 mm"],[3,"Hauteur de selle","arrière du tube de selle","10 N·m","6 mm"],[4,"Chariot de selle","vis horizontale, sur le côté","15 N·m","6 mm"],[5,"Pédales","clé par l'arrière de la manivelle","30 N·m","6 mm"],[6,"Manivelles","centre du pédalier, si démontage","45 N·m","8 mm"],[7,"Hauteur du guidon « Bars »","avant du pied avant","10 N·m","6 mm"],[8,"Avancée du guidon « Reach »","dessus du plateau, sous le tapis","10 N·m","6 mm"],[9,"Capuchon / support tablette","bout du plateau","10 N·m","6 mm"],[10,"Position des manettes","cache côté intérieur","6 N·m*","5 mm"],[11,"Rotation du cintre","4 vis au centre, sous le plateau","9 N·m*","5 mm"]],
     notes:["* 6 et 9 N·m : ta clé dynamométrique ne descend pas sous 10 N·m. Serre à la main, fermement, sans forcer.","Pédale gauche (L) : filetage inversé. Les deux pédales se serrent en tournant vers l'avant du vélo.","Couples : valeurs Zwift (support.zwift.com, « Zwift Ride torque values »)."] },
   graxx:{ name:"Graxx sur CORE 2", sur:"Graxx monté sur le home trainer",
-    set:[["Axe traversant arrière (Origine, à levier)","à la main",""],["Cassette du CORE 2","11 v Shimano R7000 11-32",""],["À la place du","Zwift Cog",""],["Roue arrière retirée","cale entre les plaquettes",""]],
+    set:[["Axe traversant arrière (Origine, à levier)","à la main",""],["Cassette du CORE 2","105 R7000 11-34, neuve le 20/12",""],["À la place du","Zwift Cog",""],["Roue arrière retirée","cale entre les plaquettes",""]],
     tq:[[2,"Pieds du KICKR CORE 2","dessous, 4 vis","10 N·m","6 mm"]],
     notes:["Axe Origine : levier fermé bien ferme à la main, sans clé.","Ne touche pas au levier de frein arrière tant que la roue est retirée."] },
   v6:{ name:"KICKR v6", sur:"Pied latéral à réparer",
@@ -2126,13 +2126,15 @@ function zrAdd(){ const box=document.querySelector(".riders"); if(!box||box.quer
 function zrAddOk(){ const n=(document.getElementById("zrname").value||"").trim(); if(!n) return; const R=zrRiders();
   const k=n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"")||("p"+Date.now()); R.list[k]=R.list[k]||{name:n,v:{},hist:[]}; R.sel=k; save(); render(); }
 // ---- Mes deux home trainers : ce qui est monté dessus ----
-const TR_LIST=[["core2","KICKR CORE 2","cassette 11 v (Zwift Cog retiré)"],["v6","KICKR v6","pied latéral à réparer (pieds AXIS)"]];
+const TR_LIST=[["core2","KICKR CORE 2",""],["v6","KICKR v6","pied latéral à réparer (pieds AXIS)"]];
 const TR_OPTS=["Zwift Ride","Graxx","Trail","rien"];
-function trainers(){ if(!S.trainers) S.trainers={core2:"Graxx", v6:"rien"}; return S.trainers; }
+const TR_CFG=["Zwift Cog (virtuel)","Cassette 11-34 (R7000)","Cassette 11-32 (R7000)"];
+function trainers(){ if(!S.trainers) S.trainers={core2:"Graxx", v6:"rien"}; if(!S.trCfg) S.trCfg={core2:{c:"Cassette 11-34 (R7000)",d:"2026-12-20"}, v6:{c:"Zwift Cog (virtuel)",d:""}}; return S.trainers; }
+function trCfgSet(k,v){ trainers(); S.trCfg[k]={c:v,d:new Date().toISOString().slice(0,10)}; save(); render(); }
 function trSet(k,v){ trainers()[k]=v; save(); render(); }
 function trainersHTML(){ const T=trainers();
-  return `<h2 class="sec">Mes home trainers</h2><div class="box">${TR_LIST.map(([k,n,etat])=>`<div class="setrow"><span>${n}<small class="hint">${etat}</small></span><b><select class="zrin" style="width:130px" onchange="trSet('${k}',this.value)" aria-label="Monté sur le ${n}">${TR_OPTS.map(o=>`<option${T[k]===o?" selected":""}>${o}</option>`).join("")}</select><small>monté dessus</small></b></div>`).join("")}</div>
-  <p class="legend">Choisis ce qui est monté sur chaque home trainer : les séances en intérieur seront comptées sur ce vélo (quand la lecture Intervals sera branchée).</p>`; }
+  return `<h2 class="sec">Mes home trainers</h2><div class="box">${TR_LIST.map(([k,n,etat])=>`<div class="setrow"><span>${n}<small class="hint">${etat}</small></span><b><select class="zrin" style="width:130px" onchange="trSet('${k}',this.value)" aria-label="Monté sur le ${n}">${TR_OPTS.map(o=>`<option${T[k]===o?" selected":""}>${o}</option>`).join("")}</select><small>monté dessus</small></b></div><div class="setrow"><span style="padding-left:12px">Transmission</span><b><select class="zrin" style="width:190px" onchange="trCfgSet('${k}',this.value)" aria-label="Transmission du ${n}">${TR_CFG.map(o=>`<option${S.trCfg[k].c===o?" selected":""}>${o}</option>`).join("")}</select><small>${S.trCfg[k].d?"depuis le "+S.trCfg[k].d.split("-").reverse().join("/"):""}</small></b></div>`).join("")}</div>
+  <p class="legend">Choisis ce qui est monté sur chaque home trainer : les séances en intérieur seront comptées sur ce vélo (quand la lecture Intervals sera branchée). À la maison : Cog et vitesses virtuelles ; en vacances : des pignons montés pour rouler dehors et dedans. Des pignons démontés gardent leurs km.</p>`; }
 function viewHT(){
   const h=HT[htSel];
   const segs=Object.entries(HT).map(([k,o])=>`<button class="${htSel===k?"on":""}" onclick="htSel='${k}';render()">${k==="zr"?"Zwift Ride":k==="graxx"?"Graxx":"KICKR v6"}</button>`).join("");
