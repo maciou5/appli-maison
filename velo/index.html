@@ -267,6 +267,7 @@ header h1,.hdr h1{font-family:var(--serif);font-weight:700}
 .pill{font:500 12px var(--sans);padding:3px 8px;border-radius:999px}.pill.r{background:#f8e1e4;color:var(--red)}.pill.k{background:#fbf0d9;color:#8a5a12}.pill.g{background:#e6efe7;color:var(--grn)}
 .dbe p{margin:6px 0 0;font-size:14px}.dbe .snap{color:var(--mut);font-size:12px}
 .dbf .zrin,.box .zrin{width:120px}
+.lv button{white-space:nowrap}
 
 </style>
 </head>
@@ -2344,7 +2345,7 @@ function viewGuide(id){
   </div>
   ${(GUIDE_FIGS[id]||[]).length?`<h2 class="sec">🖼️ Schéma${GUIDE_FIGS[id].length>1?"s":""}</h2>${GUIDE_FIGS[id].map(figHTML).join("")}`:""}
   ${note?`<div class="card bikenote"><b>Sur ton ${BIKES[b].name} :</b> ${esc(note)}</div>`:""}
-  ${g.tools&&g.tools.length?`<h2 class="sec">🧰 Outils et produits</h2><div class="card"><ul class="tools">${g.tools.map(toolLine).join("")}</ul></div>`:""}
+  ${g.tools&&g.tools.length?`<h2 class="sec">🧰 Outils et produits</h2>${(()=>{applyToolHave();const m=g.tools.filter(k=>TOOLS[k]&&TOOLS[k].has!==true);return m.length?`<p class="etat r" style="margin:0 0 8px">Il te manque ou reste à vérifier : ${m.length} outil${m.length>1?"s":""} sur ${g.tools.length}.</p>`:`<p class="etat g" style="margin:0 0 8px">Tu as tous les outils pour cette réparation.</p>`;})()}<div class="card"><ul class="tools">${g.tools.map(toolLine).join("")}</ul></div>`:""}
   ${tq.length?`<h2 class="sec">🔩 Couples de serrage</h2><div class="card"><table class="tq">${tq.map(r=>`<tr class="${locFor(r[0])?"clk":""}" onclick='showLoc(${JSON.stringify(locFor(r[0])||[])})'><td>${locFor(r[0])?"📍 ":""}${esc(r[0])}</td><td class="v">${esc(r[1])}</td><td class="muted">${esc(r[2]||"")}</td></tr>`).join("")}</table></div>`:""}
   ${g.turn?`<h2 class="sec">🔄 Sens de rotation</h2><div class="card turn"><ul>${g.turn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted small">Règle générale : on regarde la tête de la vis de face ; sens horaire (aiguilles d'une montre) = serrer.</p></div>`:""}
   ${tipsHTML(id)}<h2 class="sec">👣 Étapes</h2>
@@ -2472,18 +2473,31 @@ function viewBikes(){
   <p class="pad muted small">« ? » = je ne sais pas s'il t'en reste : règle la quantité réelle.</p>`;
 }
 
+// ---- Outils : inventaire modifiable (j'ai / à vérifier / à acheter) ----
+Object.assign(TOOLS,{
+  tarauds:{n:"Mallette Tivoly tarauds et filières (39 pièces)", has:true},
+  extracteurs:{n:"Coffret Tivoly de 10 extracteurs de vis", has:true},
+  perceuse:{n:"Perceuse-visseuse Makita DHP453", has:true},
+  pince_etau:{n:"Pince-étau", has:true},
+  multiprise:{n:"Pince multiprise", has:true}
+});
+function applyToolHave(){ Object.entries(S.toolHave||{}).forEach(([k,v])=>{ if(TOOLS[k]) TOOLS[k].has=v; }); }
+function toolSetHave(id,v){ S.toolHave=S.toolHave||{}; S.toolHave[id]=v; applyToolHave(); save(); render(); }
+function toolRow(id){ const t=TOOLS[id]; const opts=[[true,"j'ai"],[null,"vérifier"],[false,"acheter"]];
+  const uses=Object.keys(G).filter(g=>(G[g].tools||[]).includes(id)).length;
+  return `<div class="setrow"><span onclick="showTool('${id}')" style="cursor:pointer">${esc(t.n)}${t.has!==true&&t.p?` <small class="hint">${esc(t.p)}</small>`:""}${uses?`<small class="hint">sert dans ${uses} réparation${uses>1?"s":""} · voir ›</small>`:""}</span><b><span class="lv">${opts.map(([v,l],i)=>`<button class="${t.has===v?"on l"+(i===0?0:i===1?1:2):""}" onclick="toolSetHave('${id}',${v})">${l}</button>`).join("")}</span></b></div>`; }
 function viewTools(){
-  const b=bike(); const owned=Object.entries(TOOLS);
-  const grp=(f)=>owned.filter(([k,t])=>f(t)).map(([k])=>toolLine(k)).join("");
-  return header("Outils & couples",false,true)+bikeSwitch()+`
-  <h2 class="sec">🔩 Tous les couples de serrage — ${BIKES[b].name}</h2><p class="pad muted small">Touche une ligne pour voir où est la pièce sur le vélo.</p>
-  <div class="card scroll"><table class="tq full"><tr><th>Pièce</th><th>Couple</th><th>Clé</th><th>Remarque</th><th>Confiance</th></tr>${TORQUES[b].map(r=>`<tr class="clk" onclick='showLoc(${JSON.stringify(locFor(r[0])||[])})'><td>📍 ${esc(r[0])}</td><td class="v">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="muted">${esc(r[3])}</td><td class="muted small">${esc(r[4])}</td></tr>`).join("")}</table></div>
-  <h2 class="sec">🛒 À acheter en priorité</h2><div class="card"><ul class="tools">${grp(t=>t.has===false)}</ul>
-   <p class="muted small">Ordre conseillé : 1) petite clé dynamométrique 2–15 N·m · 2) kit de purge Shimano + huile · 3) outil capuchon TL-FC16 (Graxx) · 4) outil Praxis M30 (Trail). La presse press-fit : laisse le boîtier du Graxx à un atelier.</p></div>
-  <h2 class="sec">❓ À vérifier dans ton atelier</h2><div class="card"><ul class="tools">${grp(t=>t.has===null)}</ul></div>
-  <h2 class="sec">✅ Ce que tu as déjà (d'après tes commandes)</h2><div class="card"><ul class="tools">${grp(t=>t.has===true)}</ul></div>
-  <h2 class="sec">📚 Lexique</h2><div class="card prose lex">${LEX.map(([w,d])=>`<p><b>${esc(w)}</b> — ${esc(d)}</p>`).join("")}</div>
-  <h2 class="sec">🔗 Sources</h2><div class="card"><ul class="src">${SOURCES.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></div>`;
+  applyToolHave();
+  const b=bike(); const ids=Object.keys(TOOLS);
+  const have=ids.filter(k=>TOOLS[k].has===true), chk=ids.filter(k=>TOOLS[k].has===null), buy=ids.filter(k=>TOOLS[k].has===false);
+  return header("Outils",false,true)+bikeSwitch()+`
+  <p class="legend">Ta liste d'outils, tirée de tes commandes. Touche « j'ai », « à vérifier » ou « à acheter » pour la corriger : chaque réparation te dira ensuite ce qu'il te manque.</p>
+  ${buy.length?`<h2 class="sec">À acheter · ${buy.length}</h2><div class="box">${buy.map(toolRow).join("")}</div>`:""}
+  ${chk.length?`<h2 class="sec">À vérifier dans ton atelier · ${chk.length}</h2><div class="box">${chk.map(toolRow).join("")}</div>`:""}
+  <h2 class="sec">Ce que tu as · ${have.length}</h2><div class="box">${have.map(toolRow).join("")}</div>
+  <details class="tip" style="margin-top:14px"><summary>Tous les couples de serrage du ${esc(BIKES[b].name)}<span class="nbt">${TORQUES[b].length}</span></summary>
+  <div class="card scroll" style="margin:0 8px 10px"><table class="tq full"><tr><th>Pièce</th><th>Couple</th><th>Clé</th><th>Remarque</th></tr>${TORQUES[b].map(r=>`<tr class="clk" onclick='showLoc(${JSON.stringify(locFor(r[0])||[])})'><td>${esc(r[0])}</td><td class="v">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="muted">${esc(r[3])}</td></tr>`).join("")}</table></div></details>
+  <details class="tip"><summary>Lexique<span class="nbt">${LEX.length}</span></summary><div class="card prose lex" style="margin:0 8px 10px">${LEX.map(([w,d])=>`<p><b>${esc(w)}</b> — ${esc(d)}</p>`).join("")}</div></details>`;
 }
 
 function viewWear(){
