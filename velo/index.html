@@ -2126,7 +2126,7 @@ function zrAdd(){ const box=document.querySelector(".riders"); if(!box||box.quer
 function zrAddOk(){ const n=(document.getElementById("zrname").value||"").trim(); if(!n) return; const R=zrRiders();
   const k=n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"")||("p"+Date.now()); R.list[k]=R.list[k]||{name:n,v:{},hist:[]}; R.sel=k; save(); render(); }
 // ---- Mes deux home trainers : ce qui est monté dessus ----
-const TR_LIST=[["core2","KICKR CORE 2","compteur Wahoo : 30,56 km (20/12)"],["v6","KICKR v6","pied latéral à réparer (pieds AXIS)"]];
+const TR_LIST=[["core2","KICKR CORE 2","22,8 km (Rouvy 9/12) + séances Rouvy dès le 20/12"],["v6","KICKR v6","pied latéral à réparer (pieds AXIS)"]];
 const TR_OPTS=["Zwift Ride","Graxx","Trail","rien"];
 const TR_CFG=["Zwift Cog (virtuel)","Cassette 11-34 (R7000)","Cassette 11-32 (R7000)"];
 function trainers(){ if(!S.trainers) S.trainers={core2:"Graxx", v6:"rien"}; if(!S.trCfg) S.trCfg={core2:{c:"Cassette 11-34 (R7000)",d:"2026-12-20"}, v6:{c:"Zwift Cog (virtuel)",d:""}}; return S.trainers; }
