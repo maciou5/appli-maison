@@ -1,5 +1,5 @@
 // Service worker : l'appli marche hors connexion (tout est dans index.html).
-var CACHE = 'velo-v7';
+var CACHE = 'velo-v8';
 var FICHIERS = ['./', 'index.html', 'manifest.json', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FICHIERS); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

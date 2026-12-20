@@ -2384,14 +2384,14 @@ const POS_FIELDS=[
  ["cales","Cales","avancée/recul et angle"],
  ["leviers","Cocottes","hauteur / angle"]];
 const POS_DEF={
- graxx:{v:{cales:["reculées max","2026-11-17"],rails:["avancée max","2026-11-17"]},
+ graxx:{v:{cales:["reculées max","2026-12-20"],rails:["avancée en butée","2026-12-20"],hs:["tige graduation 11","2026-12-20"]},
   mat:[["Selle","SMP TRK Large (SQlab 614 choisie, pas encore achetée)"],["Tige","Redshift ShockStop Endurance 27,2"],["Manivelles","175 mm (GRX FC-RX810)"],["Cintre","Ritchey WCS VentureMax 440 mm choisi en oct. 2026 (d'origine : Ergomax 420), à confirmer"],["Potence","Ritchey 4-AXIS (longueur et angle à mesurer)"],["Ruban","Lizard Skins DSP 3,5 mm"],["Tige d'origine","Ritchey 2B WTD 27,2 (remplacée par la ShockStop)"]],
   note:"Tu glisses vers l'avant de la selle et la selle est déjà avancée au maximum : la ShockStop recule la selle en se compressant. Voir les astuces ci-dessous."},
  trail:{v:{},
   mat:[["Selle","Specialized Body Geometry Power Sport"],["Tige","Alu 27,2, recul 12 mm"],["Manivelles","175 mm (Praxis Alba)"],["Cintre","Specialized Adventure Gear Hover (drop 103, reach 70, flare 12°)"],["Potence","Future Stem Comp / Redshift ShockStop"]],
   note:"Mesure-le avec les mêmes repères que le Graxx : les deux vélos doivent te mettre dans la même position au niveau de la selle et des pédales."}
 };
-function posData(b){ S.pos=S.pos||{}; if(!S.pos[b]){ const d=POS_DEF[b]||{v:{}}; S.pos[b]={v:JSON.parse(JSON.stringify(d.v||{})),hist:[]}; } return S.pos[b]; }
+function posData(b){ S.pos=S.pos||{}; if(!S.pos[b]){ const d=POS_DEF[b]||{v:{}}; S.pos[b]={v:JSON.parse(JSON.stringify(d.v||{})),hist:[]}; } if(b==='graxx'&&!S.pos.g20){ S.pos.g20=1; const v=S.pos.graxx.v; if(!v.hs) v.hs=['tige graduation 11','2026-12-20']; if(!v.rails||v.rails[0]==='avancée max') v.rails=['avancée en butée','2026-12-20']; if(!v.cales||v.cales[0]==='reculées max') v.cales=['reculées max','2026-12-20']; } return S.pos[b]; }
 function posSet(f,val){ const b=bike(), p=posData(b); val=val.trim(); const cur=p.v[f];
   if(cur && cur[0]===val) return; if(cur) p.hist.push([f,cur[0],cur[1]]);
   if(val) p.v[f]=[val,today()]; else delete p.v[f]; save(); render(); }
