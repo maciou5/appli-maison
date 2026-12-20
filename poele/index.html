@@ -206,7 +206,7 @@ svg{display:block}
   <div class="haut"><h1>Réglages</h1></div>
   <p class="titre">Convection Multi Air</p>
   <div class="carte" id="fan1"></div>
-  <div class="carte" id="fan2"></div>
+  <div class="carte desactive" id="fan2"><div class="ligne"><div><div class="nom">Multi Air 2 (pas branché)</div><div class="sous">Sortie non raccordée sur ce poêle</div></div></div></div>
   <p class="titre">Hors gel</p>
   <div class="carte">
     <div class="ligne">
@@ -351,7 +351,7 @@ function afficher(e) {
   }).join('');
   tous('#jours .jour').forEach(function (b) { b.onclick = function () { ouvrirJour(b.dataset.j); }; });
 
-  [1, 2].forEach(function (n) {
+  [1].forEach(function (n) {   // Multi Air 2 : pas raccordé chez Matthieu
     var on = !!c['convectionFan' + n + 'Active'], niv = +c['convectionFan' + n + 'Level'], et = +c['convectionFan' + n + 'Area'];
     $('fan' + n).innerHTML =
       '<div class="ligne"><div><div class="nom">Multi Air ' + n + '</div><div class="sous">' + (on ? 'Soufflerie active' : 'Arrêtée') + '</div></div>' +
