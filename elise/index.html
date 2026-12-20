@@ -187,6 +187,13 @@ function afficher(d){
   p.className='pastille '+(n?'att':'ok'); p.textContent=n?(n+' demande'+(n>1?'s':'')):'Aucune demande';
   var h='';
   d.demandes.forEach(function(x){
+    if(x.type==='site'){
+      h+='<div class="carte demande"><h2>Demande de site'+(x.heure?' · '+x.heure:'')+'</h2>'+
+        '<div>'+esc(d.prenom)+' veut ouvrir <b>'+esc(x.site)+'</b>'+(x.adresse?' (<a href="'+esc(x.adresse)+'" target="_blank" rel="noopener" style="color:var(--bleu)">voir la page</a>)':'')+'.</div>'+
+        '<div class="boutons"><button class="act" onclick="repSite(this,\''+esc(x.id)+'\',true)">Autoriser ce site</button>'+
+        '<button class="act non" onclick="repSite(this,\''+esc(x.id)+'\',false)">Refuser</button></div></div>';
+      return;
+    }
     h+='<div class="carte demande"><h2>Demande en attente'+(x.heure?' · '+x.heure:'')+'</h2>'+
       '<div>'+esc(d.prenom)+' demande du temps en plus'+(x.plateforme?' sur <b>'+esc(x.plateforme)+'</b>':'')+'.</div>'+
       '<div class="boutons">'+
@@ -218,15 +225,6 @@ function afficher(d){
     c.innerHTML='<h2>Installer sur ton téléphone</h2><div class="doux">Ouvre cette page sur ton téléphone, touche le bouton, puis dans Chrome : ⋮ › Installer l\'appli.</div><a class="lien" href="'+url+'" target="_blank" rel="noopener">Ouvrir l\'appli téléphone</a>';
     $('contenu').appendChild(c);
   }).lienTelephone();
-  if(!window.PWA){ var carteW=function(t){ window.TXT_WIDGET=t;
-    var c=document.createElement('div'); c.className='carte';
-    c.innerHTML='<h2>Widget sur l\'écran d\'accueil</h2><div class="doux">Sur ton téléphone : touche Copier, ouvre l\'appli Claude, colle dans une nouvelle conversation, puis touche « Ajouter à l\'écran d\'accueil ».</div><textarea id="txtWidget" readonly style="width:100%;height:70px;margin-top:8px;font-size:12px;border-radius:8px;border:1px solid var(--trait,#ccc);background:transparent;color:inherit;padding:6px;box-sizing:border-box"></textarea><a class="lien" href="#" id="btnWidget">Copier</a>';
-    $('contenu').appendChild(c);
-    var ta=$('txtWidget'); ta.value=t;
-    $('btnWidget').onclick=function(ev){ev.preventDefault(); ta.focus(); ta.select(); var ok=false; try{ok=document.execCommand('copy')}catch(x){}
-      if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){},function(){})}
-      this.textContent=ok?'Copié ✓':'Sélectionné : appuie longuement puis Copier';};
-  }; if(window.TXT_WIDGET) carteW(window.TXT_WIDGET); else google.script.run.withSuccessHandler(carteW).demandeWidget(); }
 }
 
 function graphique(s){
@@ -243,6 +241,11 @@ function graphique(s){
   return g+'</svg>';
 }
 
+function repSite(btn,id,ok){
+  var bs=btn.parentNode.querySelectorAll('button'); bs.forEach(function(b){b.disabled=true});
+  google.script.run.withSuccessHandler(function(d){toast(ok?'Site autorisé':'Demande refusée');afficher(d)})
+    .withFailureHandler(function(e){bs.forEach(function(b){b.disabled=false});erreur(e)}).repondreSite(id,ok);
+}
 function rep(btn,id,min){
   var bs=btn.parentNode.querySelectorAll('button'); bs.forEach(function(b){b.disabled=true});
   google.script.run.withSuccessHandler(function(d){toast(min?('+'+hm(min)+' accordé'):'Demande refusée');afficher(d)})
