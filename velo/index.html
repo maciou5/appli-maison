@@ -2124,10 +2124,20 @@ function zrAdd(){ const box=document.querySelector(".riders"); if(!box||box.quer
   box.insertAdjacentHTML("afterend",`<div class="box zradd"><input id="zrname" placeholder="Prénom" aria-label="Prénom"><button class="btn" onclick="zrAddOk()">Ajouter</button></div>`); document.getElementById("zrname").focus(); }
 function zrAddOk(){ const n=(document.getElementById("zrname").value||"").trim(); if(!n) return; const R=zrRiders();
   const k=n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"")||("p"+Date.now()); R.list[k]=R.list[k]||{name:n,v:{},hist:[]}; R.sel=k; save(); render(); }
+// ---- Mes deux home trainers : ce qui est monté dessus ----
+const TR_LIST=[["core2","KICKR CORE 2","cassette 11 v (Zwift Cog retiré)"],["v6","KICKR v6","pied latéral à réparer (pieds AXIS)"]];
+const TR_OPTS=["Zwift Ride","Graxx","Trail","rien"];
+function trainers(){ if(!S.trainers) S.trainers={core2:"Graxx", v6:"rien"}; return S.trainers; }
+function trSet(k,v){ trainers()[k]=v; save(); render(); }
+function trainersHTML(){ const T=trainers();
+  return `<h2 class="sec">Mes home trainers</h2><div class="box">${TR_LIST.map(([k,n,etat])=>`<div class="setrow"><span>${n}<small class="hint">${etat}</small></span><b><select class="zrin" style="width:130px" onchange="trSet('${k}',this.value)" aria-label="Monté sur le ${n}">${TR_OPTS.map(o=>`<option${T[k]===o?" selected":""}>${o}</option>`).join("")}</select><small>monté dessus</small></b></div>`).join("")}</div>
+  <p class="legend">Choisis ce qui est monté sur chaque home trainer : les séances en intérieur seront comptées sur ce vélo (quand la lecture Intervals sera branchée).</p>`; }
 function viewHT(){
   const h=HT[htSel];
   const segs=Object.entries(HT).map(([k,o])=>`<button class="${htSel===k?"on":""}" onclick="htSel='${k}';render()">${k==="zr"?"Zwift Ride":k==="graxx"?"Graxx":"KICKR v6"}</button>`).join("");
   return `<div class="hero2"><span class="sur">${esc(h.sur)}</span><h1>Home trainer</h1></div>${bikeSwitch()}
+  ${trainersHTML()}
+  <h2 class="sec">Réglages et couples</h2>
   <div class="seg" style="margin-top:0">${segs}</div>
   ${htSel==="zr"?htRidersHTML():`<h2 class="sec">Mes réglages</h2>
   <div class="box">${h.set.map(([a,v,d])=>`<div class="setrow"><span>${esc(a)}</span><b>${esc(v)}${d?`<small>${d}</small>`:""}</b></div>`).join("")}</div>`}
