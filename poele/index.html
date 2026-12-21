@@ -179,6 +179,20 @@ svg{display:block}
       <button class="pas" data-puis="5">+</button>
     </div>
   </div>
+  <p class="titre">Relance</p>
+  <div class="carte" id="blocRelance">
+    <div id="relanceChoix">
+      <p class="aide" style="margin:0 0 4px">Chauffe en Manuel pendant la durée choisie, puis revient tout seul au mode d'avant.</p>
+      <div class="seg" id="segRelance">
+        <button data-min="30">30 min</button><button data-min="60" class="actif">1 h</button><button data-min="120">2 h</button><button data-min="180">3 h</button>
+      </div>
+      <button class="btn principal" id="btnRelance" style="width:100%;margin-top:10px">Lancer la relance</button>
+    </div>
+    <div id="relanceEnCours" style="display:none">
+      <div class="ligne"><div><div class="nom">Relance en cours</div><div class="sous" id="relanceTxt"></div></div></div>
+      <button class="btn" id="btnFinRelance" style="width:100%;margin-top:10px">Arrêter et revenir en Confort</button>
+    </div>
+  </div>
 </section>
 
 <section class="ecran" id="e-horaires">
@@ -265,6 +279,7 @@ svg{display:block}
   <p><b>Gros bouton</b> : orange = poêle en marche (une touche l'éteint) ; blanc = éteint (une touche l'allume).</p>
   <p><b>Manuel</b> : chauffe à la puissance choisie. <b>Auto</b> : suit les plages horaires. <b>Confort</b> : chauffe jusqu'à la consigne puis veille, et tombe à la température de maintien hors des plages.</p>
   <p><b>Horaires</b> : deux plages possibles par jour. Touche un jour pour le changer, ou recopie-le sur toute la semaine.</p>
+  <p><b>Relance</b> : passe en Manuel (puissance fixe) pour la durée choisie, puis remet tout seul le mode d'avant, en général Confort. Toucher un mode pendant une relance l'annule.</p>
   <p><b>Multi Air</b> : degré = force de la soufflerie (0 à 5) ; étendue = réglage de répartition de l'air chaud, comme sur le site Rika.</p>
   <p><b>Pastille</b> : verte en chauffe, grise éteint ou en veille, orange allumage ou nettoyage, rouge problème ou hors ligne.</p>
   <button class="btn principal" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">Compris</button>
@@ -336,6 +351,7 @@ function afficher(e) {
   if (e.mode !== 0 && e.plagesActives && e.plage) a += ' Aujourd\'hui : ' + e.plage + ', ' + deg(e.reduit) + ' en dehors.';
   $('aideMode').textContent = a;
   $('blocPuissance').style.display = e.mode === 0 ? 'block' : 'none';
+  majRelance();
   $('tPuissance').textContent = (e.puissance || '–') + ' %';
 
   $('plagesOn').checked = !!c.heatingTimesActiveForComfort;
@@ -435,6 +451,29 @@ stepper('[data-puis]', 'puis', 30, 100, function () { return E.puissance || 30; 
 stepper('[data-maint]', 'maint', 12, 20, function () { return +E.c.setBackTemperature || 13; }, 'setBackTemperature', ['tMaintien', deg], 'Maintien');
 stepper('[data-hg]', 'hg', 4, 10, function () { return +E.c.frostProtectionTemperature || 4; }, 'frostProtectionTemperature', ['tHG', deg], 'Hors gel');
 
+var dureeRelance = 60;
+function majRelance() {
+  var fin = E && E.relanceFin && E.relanceFin > Date.now() ? E.relanceFin : null;
+  $('relanceChoix').style.display = fin ? 'none' : 'block';
+  $('relanceEnCours').style.display = fin ? 'block' : 'none';
+  if (fin) {
+    var reste = Math.max(1, Math.round((fin - Date.now()) / 60000)), h = new Date(fin);
+    $('relanceTxt').textContent = 'Retour automatique à ' + h.getHours() + ':' + ('0' + h.getMinutes()).slice(-2) + ' (encore ' + (reste >= 60 ? Math.floor(reste / 60) + ' h ' + ('0' + reste % 60).slice(-2) : reste + ' min') + ')';
+  }
+}
+setInterval(function () { if (E) majRelance(); }, 30000);
+tous('#segRelance button').forEach(function (b) { b.onclick = function () {
+  vibre(); dureeRelance = +b.dataset.min;
+  tous('#segRelance button').forEach(function (x) { x.classList.toggle('actif', x === b); });
+}; });
+$('btnRelance').onclick = function () {
+  charge(true); vibre(); toast('Envoi au poêle…');
+  appel({ api: 'relance', minutes: dureeRelance }, function (e) { afficher(e); toast('✓ Relance lancée'); });
+};
+$('btnFinRelance').onclick = function () {
+  charge(true); vibre(); toast('Envoi au poêle…');
+  appel({ api: 'finRelance' }, function (e) { afficher(e); toast('✓ Retour au mode d\'avant'); });
+};
 $('btnMarche').onclick = function () { if (E) envoyer({ onOff: !E.allume }, E.allume ? 'Poêle éteint' : 'Poêle allumé'); };
 tous('#modes .tuile').forEach(function (b) { b.onclick = function () { envoyer({ operatingMode: +b.dataset.m }, 'Mode ' + b.textContent.trim().toLowerCase()); }; });
 $('plagesOn').onchange = function () { envoyer({ heatingTimesActiveForComfort: this.checked }, this.checked ? 'Plages horaires activées' : 'Plages horaires désactivées'); };
