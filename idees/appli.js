@@ -9,8 +9,17 @@ const cleDe = s => (String(s).match(/k=([0-9a-f]+)/i) || [, String(s).trim()])[1
 
 let cle = lis('cle'), prenom = lis('prenom'), appareil = lis('appareil'), idees = null, envoi = null, occupe = false;
 if (!appareil) garde('appareil', appareil = alea());
-// Le lien garde sa clé : l'icône ajoutée à l'écran d'accueil d'un iPhone ne partage pas la mémoire de Safari.
 if (/[#&]k=/.test(location.hash)) garde('cle', cle = cleDe(location.hash));
+
+const IOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const INSTALLEE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// L'icône d'un iPhone ne partage pas la mémoire de Safari : sans manifeste, elle garde l'adresse affichée, clé comprise.
+if (IOS) {
+  document.querySelector('link[rel=manifest]').remove();
+  if (cle && !location.hash) history.replaceState(null, '', '#k=' + cle);
+}
+let invitation = null, aideIcone = false;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitation = e; });
 
 async function appel(api, plus = {}) {
   const r = await fetch(EXEC, {
@@ -40,7 +49,6 @@ function ecran() {
   $('cle').required = !cle;
   $('prenom').value = prenom;
   $('qui').textContent = prenom;
-  $('iphone').hidden = !/iPhone|iPad/.test(navigator.userAgent) || navigator.standalone === true;
   if (pret) { dessiner(); charger(); }
 }
 
@@ -50,10 +58,28 @@ const el = (balise, classe, texte) => {
   if (texte != null) n.textContent = texte;
   return n;
 };
+function icone() {
+  if (aideIcone) {
+    const l = el('ol');
+    const etapes = IOS
+      ? ['Ouvre cette page dans Safari.', 'Touche le bouton Partager (le carré avec une flèche vers le haut). S\'il n\'est pas visible, touche d\'abord les trois points.', 'Choisis «\u00a0Sur l\'écran d\'accueil\u00a0», puis «\u00a0Ajouter\u00a0».']
+      : ['Ouvre cette page dans Chrome.', 'Touche les trois points, en haut à droite.', 'Choisis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».'];
+    l.append(...etapes.map(t => el('li', '', t)));
+    return [l];
+  }
+  const b = el('button', '', 'Mettre l\'icône sur mon téléphone');
+  b.type = 'button';
+  b.onclick = () => {
+    if (invitation) { invitation.prompt(); invitation = null; }
+    else { aideIcone = true; dessiner(); }
+  };
+  return [b];
+}
 function dessiner(enBas) {
   const fil = $('fil'), haut = fil.scrollTop;
   const inv = el('div', 'invite');
-  inv.append(el('h2', '', `Une idée, ${prenom} ?`), el('p', '', 'Pour la maison, le jardin, les séjours ou l\'appli. Écris-la, ou dicte-la avec le micro de ton clavier.'));
+  inv.append(el('h2', '', `Une idée, ${prenom} ?`), el('p', '', 'Pour la maison, le jardin, les séjours ou l\'appli. Écris-la, ou dicte-la.'));
+  if (!INSTALLEE) inv.append(...icone());
   fil.replaceChildren(inv);
   if (!idees) fil.append(el('p', 'aide', 'Chargement des idées…'));
   else if (!idees.length && !envoi) fil.append(el('p', 'aide', 'Aucune idée pour le moment. La première sera la tienne.'));
@@ -107,6 +133,7 @@ $('ecrire').onsubmit = async ev => {
   ev.preventDefault();
   const texte = $('texte').value.trim();
   if (!texte || envoi) return;
+  arreter();
   envoi = { texte, prenom, moi: true, date: Date.now(), soutiens: [] };
   $('texte').value = ''; ajuster(); dessiner(true);
   try {
@@ -122,6 +149,47 @@ function ajuster() {
   $('envoyer').disabled = !t.value.trim() || !!envoi;
 }
 $('texte').oninput = () => { garde('brouillon', $('texte').value); ajuster(); };
+
+// Dictée : le téléphone transforme la voix en texte, aucun son n'est gardé.
+const Dictee = window.SpeechRecognition || window.webkitSpeechRecognition;
+let ecoute = null;
+if (!Dictee) { $('micro').hidden = true; $('ecrire').classList.add('sansmicro'); }
+function boutonMicro(actif) {
+  $('micro').setAttribute('aria-pressed', actif);
+  $('micro').lastElementChild.textContent = actif ? 'Arrêter' : 'Dicter';
+}
+/** Coupe l'écoute et ignore ce qui arriverait encore, pour ne pas réécrire un texte déjà envoyé. */
+function arreter() {
+  if (!ecoute) return;
+  const d = ecoute;
+  ecoute = null; boutonMicro(false); info('');
+  d.abort();
+}
+$('micro').onclick = () => {
+  if (ecoute) return ecoute.stop();
+  const d = ecoute = new Dictee(), avant = $('texte').value.trim();
+  let entendu = '', souci = '';
+  d.lang = 'fr-FR';
+  d.interimResults = true;
+  d.onresult = e => {
+    if (d !== ecoute) return;
+    entendu = Array.from(e.results, r => r[0].transcript).join(' ').replace(/\s+/g, ' ').trim();
+    $('texte').value = (avant ? avant + ' ' : '') + entendu;
+    garde('brouillon', $('texte').value); ajuster();
+    $('texte').scrollTop = $('texte').scrollHeight;
+  };
+  d.onerror = e => {
+    souci = /not-allowed/.test(e.error) ? 'Le micro n\'est pas autorisé pour cette page.' : e.error === 'network' ? 'La dictée a besoin du réseau.' : '';
+  };
+  d.onend = () => {
+    if (d !== ecoute) return;
+    ecoute = null; boutonMicro(false);
+    info(entendu ? '' : (souci || 'Je n\'ai rien entendu.') + ' Tu peux aussi utiliser le micro de ton clavier.');
+  };
+  boutonMicro(true); info('Je t\'écoute. Relis ensuite avant d\'envoyer.');
+  try { d.start(); } catch { d.onend(); }
+};
+$('texte').onfocus = arreter;
 $('debut').onsubmit = ev => {
   ev.preventDefault();
   if (!cle) garde('cle', cle = cleDe($('cle').value));

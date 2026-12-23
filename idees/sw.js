@@ -1,6 +1,6 @@
 // Service worker minimal : garde l'écran en cache pour un démarrage rapide.
 // Les idées passent toujours par le réseau.
-var CACHE = 'idees-v1';
+var CACHE = 'idees-v2';
 var FICHIERS = ['./', 'index.html', 'appli.js', 'albert.woff2', 'gabarito.woff2', 'manifest.json', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FICHIERS); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
