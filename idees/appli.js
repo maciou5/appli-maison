@@ -1,6 +1,6 @@
 'use strict';
 // Adresse du script « Idées famille Vauxrenard ». La clé n'est jamais dans ce dépôt.
-const EXEC = '@@EXEC@@';
+const EXEC = 'https://script.google.com/macros/s/AKfycbzD3yzzHcnRlDcb0ocdv-G7qMtbCUWF00R6V3eoqjRMOcWwMNDnhyyONpIRn3mxZHx9/exec';
 const $ = id => document.getElementById(id);
 const lis = k => { try { return localStorage.getItem('idees.' + k) || ''; } catch { return ''; } };
 const garde = (k, v) => { try { v ? localStorage.setItem('idees.' + k, v) : localStorage.removeItem('idees.' + k); } catch {} };
