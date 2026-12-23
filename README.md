@@ -7,6 +7,7 @@ et n'obéit qu'avec une clé saisie une fois sur le téléphone.
 - `poele/` : poêle RIKA de Vauxrenard (script « Poêle Vauxrenard »).
 - `velo/` : entretien, réparations, position et home trainer du Graxx et du Trail. Données sur le téléphone (sauvegarde en fichier) ; copie Drive et km Intervals à venir via Apps Script.
 - `elise/` : demandes de temps d'écran d'Élise, Microsoft Family Safety (script « Temps ecran Elise »). Clé `elise.cle`.
+- `idees/` : boîte à idées de la famille pour Vauxrenard (script « Idées famille Vauxrenard », attaché au tableau du même nom). Clé `idees.cle`, reçue par le lien `#k=…`.
 
 Ajouter une appli : un sous-dossier avec `index.html`, `manifest.json` (display standalone, icônes 192/512), `sw.js`.
 Clé en `localStorage` sous un nom propre à l'appli (ex. `poele.cle`).
