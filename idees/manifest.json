@@ -3,6 +3,7 @@
   "short_name": "Idées VR",
   "description": "La boîte à idées de la famille",
   "lang": "fr",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",

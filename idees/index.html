@@ -46,10 +46,18 @@ h1{font-size:25px}
 .moi .pied{justify-content:flex-end}
 .pied button{min-height:44px;font-weight:600;color:var(--rouge)}
 .statut{font-weight:600;color:var(--ink)}
-#ecrire{flex:none;border-top:1px solid var(--trait);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end}
+#ecrire{flex:none;border-top:1px solid var(--trait);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ecrire.sansmicro{grid-template-columns:1fr auto;align-items:end}
+#ecrire:not(.sansmicro) textarea{grid-column:1/-1}
 textarea,input{width:100%;border:1.5px solid #8f8a82;border-radius:16px;padding:12px 14px;background:#fff}
 textarea{resize:none;max-height:35dvh;min-height:52px;display:block}
 .btn{flex:none;min-height:52px;padding:0 20px;border-radius:16px;background:var(--rouge);color:#fff;font-weight:600}
+.clair{background:#fff;color:var(--rouge);box-shadow:inset 0 0 0 2px var(--rouge)}
+#micro{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+#micro svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#micro[aria-pressed=true]{background:var(--rose)}
+.invite button{min-height:44px;margin-top:6px;font-weight:600;color:var(--rouge);text-align:left;text-decoration:underline;text-underline-offset:4px}
+.invite ol{margin:8px 0 0;padding-left:22px}
 .btn:disabled{background:var(--pierre);color:var(--doux);cursor:default}
 #info{flex:none;padding:10px 16px;background:var(--rose);font-weight:600}
 #debut{padding:28px 20px;display:grid;gap:14px;overflow-y:auto}
@@ -69,12 +77,12 @@ textarea{resize:none;max-height:35dvh;min-height:52px;display:block}
     <p class="aide" id="aCle">Colle ici le lien reçu dans le groupe de la famille.</p>
     <label>Ton prénom<input id="prenom" autocomplete="given-name" maxlength="30" required></label>
     <button class="btn">Entrer</button>
-    <p class="aide" id="iphone" hidden>Pour garder l'icône sur ton iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
   </form>
   <main id="fil" hidden></main>
   <p id="info" role="status" hidden></p>
   <form id="ecrire" hidden>
     <textarea id="texte" rows="1" maxlength="2000" placeholder="Ton idée…" aria-label="Ton idée"></textarea>
+    <button type="button" class="btn clair" id="micro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg><span>Dicter</span></button>
     <button class="btn" id="envoyer" disabled>Envoyer</button>
   </form>
 </div>
