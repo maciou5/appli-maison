@@ -268,6 +268,9 @@ header h1,.hdr h1{font-family:var(--serif);font-weight:700}
 .dbe p{margin:6px 0 0;font-size:14px}.dbe .snap{color:var(--mut);font-size:12px}
 .dbf .zrin,.box .zrin{width:120px}
 .lv button{white-space:nowrap}
+.must{border:2px solid var(--red,#b3261e);border-radius:12px;padding:12px 14px;margin:14px 0;background:#fff6f4}
+.must .mt{display:block;color:var(--red,#b3261e);font-size:15px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.must ol{margin:0;padding-left:20px}.must li{margin:6px 0;line-height:1.4}
 
 </style>
 </head>
@@ -2181,7 +2184,7 @@ function showTool(id){ const t=TOOLS[id]; if(!t) return; const k=TOOL_ART[id];
   ${gs.length?`<p class="muted small">Utilisé dans :</p><div class="list">${gs.map(g=>`<button class="row" onclick="closeModal();go({v:'guide',id:'${g}'})"><span class="rl"><span>${esc(G[g].t)}</span></span><span class="chev">›</span></button>`).join("")}</div>`:""}`); }
 
 // ---------- Mots soulignés (pièces / outils) ----------
-const SKIP = ".etat,.reps,.hero2,.tips,.ent,.tqrow,.setrow,header,h1,h2,h3,button,a,.wz,.lk,.lt,textarea,select,option,svg,nav,label,.seg,.temps,.badge,.tag,.stack,.tli,.st,.see,figcaption .no";
+const SKIP = ".etat,.reps,.hero2,.tips,.must,.ent,.tqrow,.setrow,header,h1,h2,h3,button,a,.wz,.lk,.lt,textarea,select,option,svg,nav,label,.seg,.temps,.badge,.tag,.stack,.tli,.st,.see,figcaption .no";
 const PICTO=/[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]+ ?/gu;
 function cleanTitles(root){ if(!root||!root.ownerDocument&&!root.createTreeWalker) {} const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const ns=[]; while(w.nextNode()) ns.push(w.currentNode); ns.forEach(n=>{ if(n.parentElement&&n.parentElement.closest("svg")) return; PICTO.lastIndex=0; if(PICTO.test(n.nodeValue)){ PICTO.lastIndex=0; n.nodeValue=n.nodeValue.replace(PICTO,""); } }); }
 function linkify(root){
@@ -2326,6 +2329,14 @@ const TIPS = {
    "Regarde le vélo de derrière : le dérailleur doit être bien parallèle à la cassette.",
    "Une patte tordue explique souvent un réglage qui ne tient pas. Sans outil d'alignement, fais-la vérifier en atelier."]]]
 };
+// Contrôles obligatoires, toujours visibles en haut du guide
+const MUST_CHAINE=["La chaîne passe <b>entre les deux plaques</b> de la chape du dérailleur arrière : <b>devant le galet du haut, derrière celui du bas</b> (elle dessine un « S »).",
+ "Elle passe <b>derrière la petite languette métallique</b> entre les deux galets (voir le schéma), et sur le Graxx <b>dans la cage du dérailleur avant</b>. Jamais par-dessus ni à côté d'un guide.",
+ "Test à la main avant de monter dessus : 10 tours de manivelle en passant tous les pignons. <b>Aucun frottement, aucun clac à chaque tour.</b> Regarde aussi de derrière : la chaîne ne touche aucune plaque.",
+ "Ça frotte à chaque tour ? <b>Arrête tout de suite</b> : rouvre le maillon rapide et repasse la chaîne, sinon tu l'abîmes (vécu le 24/12 sur le home trainer)."];
+const MUST={g_chaine_change:MUST_CHAINE, g_galets:MUST_CHAINE, g_kickr:MUST_CHAINE};
+function mustHTML(id){ const m=MUST[id]; if(!m) return "";
+  return `<div class="must"><b class="mt">Contrôle obligatoire avant de pédaler</b><ol>${m.map(x=>`<li>${x}</li>`).join("")}</ol></div>`; }
 function tipsHTML(id){
   const t=TIPS[id]; if(!t) return "";
   return `<h2 class="sec">Astuces</h2><div class="tips">${t.map((g,i)=>`<details class="tip"${i===0?" open":""}><summary>${g[0]}<span class="nbt">${g[1].length}</span></summary><ul>${g[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
@@ -2345,7 +2356,7 @@ function viewGuide(id){
    ${locBtn(locFor(g.t))}
    ${task?`<div class="taskbox"><div><b>Suivi :</b> ${ts.st==="inconnu"?"jamais enregistré":esc(ts.txt)}${ts.last?` <span class="muted">(dernière fois : ${fmtDate(ts.last.date)}${ts.last.km!=null?", "+ts.last.km+" km":""})</span>`:""}</div><button class="btn" onclick="openLog('${task.id}','${b}')">✔︎ Je l'ai fait</button></div>`:""}
   </div>
-  ${(GUIDE_FIGS[id]||[]).length?`<h2 class="sec">🖼️ Schéma${GUIDE_FIGS[id].length>1?"s":""}</h2>${GUIDE_FIGS[id].map(figHTML).join("")}`:""}
+  ${mustHTML(id)}${(GUIDE_FIGS[id]||[]).length?`<h2 class="sec">🖼️ Schéma${GUIDE_FIGS[id].length>1?"s":""}</h2>${GUIDE_FIGS[id].map(figHTML).join("")}`:""}
   ${note?`<div class="card bikenote"><b>Sur ton ${BIKES[b].name} :</b> ${esc(note)}</div>`:""}
   ${g.tools&&g.tools.length?`<h2 class="sec">🧰 Outils et produits</h2>${(()=>{applyToolHave();const m=g.tools.filter(k=>TOOLS[k]&&TOOLS[k].has!==true);return m.length?`<p class="etat r" style="margin:0 0 8px">Il te manque ou reste à vérifier : ${m.length} outil${m.length>1?"s":""} sur ${g.tools.length}.</p>`:`<p class="etat g" style="margin:0 0 8px">Tu as tous les outils pour cette réparation.</p>`;})()}<div class="card"><ul class="tools">${g.tools.map(toolLine).join("")}</ul></div>`:""}
   ${tq.length?`<h2 class="sec">🔩 Couples de serrage</h2><div class="card"><table class="tq">${tq.map(r=>`<tr class="${locFor(r[0])?"clk":""}" onclick='showLoc(${JSON.stringify(locFor(r[0])||[])})'><td>${locFor(r[0])?"📍 ":""}${esc(r[0])}</td><td class="v">${esc(r[1])}</td><td class="muted">${esc(r[2]||"")}</td></tr>`).join("")}</table></div>`:""}
