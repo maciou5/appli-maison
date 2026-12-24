@@ -271,6 +271,7 @@ header h1,.hdr h1{font-family:var(--serif);font-weight:700}
 .must{border:2px solid var(--red,#b3261e);border-radius:12px;padding:12px 14px;margin:14px 0;background:#fff6f4}
 .must .mt{display:block;color:var(--red,#b3261e);font-size:15px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .must ol{margin:0;padding-left:20px}.must li{margin:6px 0;line-height:1.4}
+.must .msrc{margin:8px 0 0;font-size:12px;color:var(--mute,#6b6a63)}.must .msrc a{color:inherit}
 
 </style>
 </head>
@@ -412,7 +413,7 @@ const TORQUES = {
     ["Capuchon Hollowtech II","0,7–1,5 N·m","TL-FC16","Juste à la main","Élevée (Shimano)"],
     ["Vis de plateaux FC-RX810","12–16 N·m","Allen 5 / Torx","","Moyenne"],
     ["Pédales Garmin Rally XC200","34 N·m","TWB-15 (15 mm)","Gauche à pas inversé","Élevée (Garmin)"],
-    ["Cales SPD","5–8 N·m","Allen 4","","Élevée (Garmin/Shimano)"],
+    ["Cales SPD","5–6 N·m","Allen 4","","Élevée (Garmin/Shimano)"],
     ["Fixation dérailleur arrière","8–10 N·m","Allen 5","","Élevée (Shimano)"],
     ["Galets RD-RX810","2,5–5 N·m","Allen 3","","Élevée (Shimano)"],
     ["Vis de câble dérailleur arrière","6–7 N·m","Allen 5","","Moyenne"],
@@ -445,7 +446,7 @@ const TORQUES = {
     ["ShockStop potence : vis du coin de précharge","≈ 2 N·m (3 N·m en gravel dur) + frein-filet bleu","Torx T25 / Allen 3 selon version","Ne JAMAIS toucher la vis du pivot principal","Élevée (Redshift)"],
     ["Chariot Redshift ShockStop (tige)","6 N·m (jamais > 9)","Allen 4","Alterner les vis","Élevée (Redshift)"],
     ["Collier de selle Origine (alu)","4 N·m max à la clé ; ou levier BBB SmoothLever si monté","Allen 4","","Moyenne"],
-    ["Axes DT Swiss RWS (si montés)","15–20 N·m, serrés à la main","À la main","Le plus fort possible à la main","Élevée (DT Swiss)"],
+    ["Axes DT Swiss RWS (si montés)","à la main, fort (environ 15 N·m)","À la main","Le plus fort possible à la main","Élevée (DT Swiss)"],
     ["Vis du porte-bagages Tubus (M5)","≈ 5 N·m + frein-filet","Allen 4","Recontrôler après chaque voyage","Moyenne"],
     ["Porte-bidons (alu)","4–5 N·m","Allen 4","","Moyenne"]
   ]
@@ -728,7 +729,7 @@ G.g_roue_depose = {t:"Démonter / remonter une roue (axe traversant)", b:["graxx
   "Repose : disque bien entre les plaquettes, chaîne sur le petit pignon. Enfile l'axe, visse en horaire, ferme le levier. 👉 Il résiste franchement sur la 2e moitié de sa course et finit plaqué.",
   "Embrayage sur ON. Serre les freins 3 fois avant de rouler."
  ],
- note:{graxx:"Axes Origine e-thru (type Shimano E-THRU) : couple ~5–7,5 N·m obtenu par le levier. Patte XRD tenue par l'axe : il doit être bien serré. Sur le KICKR : même serrage, cale dans l'étrier arrière, roue posée disque vers le haut.", trail:"Si tu montes les DT Swiss RWS : on tourne le levier dans le sens horaire « le plus fort possible à la main » (15–20 N·m selon DT Swiss), puis on tire le levier pour le repositionner. Arrière : axe de 167–168 mm pour le nouveau cadre ; pas de filetage identique entre X-12 (M12×1,0) et E-Thru (M12×1,5) : vérifie avant d'acheter."}
+ note:{graxx:"Axes Origine e-thru (type Shimano E-THRU) : couple ~5–7,5 N·m obtenu par le levier. Patte XRD tenue par l'axe : il doit être bien serré. Sur le KICKR : même serrage, cale dans l'étrier arrière, roue posée disque vers le haut.", trail:"Si tu montes les DT Swiss RWS : on tourne le levier dans le sens horaire « le plus fort possible à la main » (environ 15 N·m, jamais plus), puis on tire le levier pour le repositionner. Arrière : axe de 167–168 mm pour le nouveau cadre ; pas de filetage identique entre X-12 (M12×1,0) et E-Thru (M12×1,5) : vérifie avant d'acheter."}
 };
 
 G.g_crevaison = {t:"Réparer une crevaison (tubeless)", b:["graxx","trail"], d:2, dur:"5–20 min", freq:"Sur le bord de la route",
@@ -917,7 +918,7 @@ G.g_fuite = {t:"Vérifier les fuites d'huile", b:["graxx","trail"], d:1, dur:"5 
 G.g_pedales = {t:"Pédales : démonter / remonter", b:["graxx","trail"], d:2, dur:"15 min", freq:"Serrage tous les mois ; graissage des filetages 2 fois par an",
  what:"<b>💡 L'astuce à retenir : clé EN HAUT, on pousse vers l'ARRIÈRE du vélo pour desserrer, vers l'AVANT pour serrer.</b><br>Ça marche des deux côtés, avec la clé plate de 15 mm comme avec la clé Allen de 8 mm : pas besoin de se souvenir que la pédale gauche a un filetage inversé.",
  tools:["pw","twb15","dyn_big","graisse"],
- torque:[["Pédales Garmin Rally","34–40 N·m","TWB-15 + TW-6.2"],["Pédales Shimano","35–55 N·m","Clé plate 15 mm (Shimano : une Allen 6 mm ne suffit pas)"]],
+ torque:[["Pédales Garmin Rally","34 N·m","TWB-15 + TW-6.2"],["Pédales Shimano","35–55 N·m","Clé plate 15 mm (Shimano : une Allen 6 mm ne suffit pas)"]],
  turn:["Pédale DROITE (côté chaîne, repère « R ») : serrer en HORAIRE.","Pédale GAUCHE (repère « L ») : serrer en ANTIHORAIRE (pas inversé).","Plus simple : clé en haut, vers l'avant = serrer, vers l'arrière = desserrer, des deux côtés."],
  steps:[
   "DÉMONTER — Mets la manivelle à l'horizontale, pointée vers l'avant.",
@@ -927,7 +928,7 @@ G.g_pedales = {t:"Pédales : démonter / remonter", b:["graxx","trail"], d:2, du
   "REMONTER — Graisse le filetage de la pédale.",
   "Repère les côtés : « R » va côté chaîne, « L » de l'autre côté.",
   "Visse d'abord À LA MAIN sur 3–4 tours (si ça force dès le début : mauvais côté ou filetage de travers).",
-  "Finis à la clé, toujours clé en haut, en poussant vers l'AVANT du vélo. Idéalement à la clé dynamométrique avec l'embout TWB-15 (Garmin Rally : 34–40 N·m).",
+  "Finis à la clé, toujours clé en haut, en poussant vers l'AVANT du vélo. Idéalement à la clé dynamométrique avec l'embout TWB-15 (Garmin Rally : 34 N·m).",
   "Garmin Rally : chaîne sur le grand plateau et le petit pignon, il faut au moins 2 mm entre la pédale droite et la chaîne (sinon rondelle fournie, et une aussi côté gauche).",
   "Sur ton Edge : règle la longueur de manivelle à 175 mm, puis lance « Étalonner » (vélo à température extérieure depuis 10–15 min, manivelles à la verticale ou selon l'écran)."
  ],
@@ -943,8 +944,8 @@ G.g_tension_spd = {t:"Régler la tension des pédales SPD", b:["graxx","trail"],
 
 G.g_cales = {t:"Poser et régler les cales SPD", b:["graxx","trail"], d:2, dur:"20 min", freq:"Cales usées (déclipsage aléatoire), changement de chaussures",
  what:"La position de la cale influence le genou. Tu as volontairement reculé tes cales au maximum pour protéger tes genoux : note leur position avant de les changer.",
- tools:["allen","dyn_small"], torque:[["Vis de cale SPD","5–8 N·m","Allen 4"]],
- steps:["AVANT de démonter : trace le contour de l'ancienne cale au feutre sur la semelle et prends une photo.","Dévisse les 2 vis (Allen 4).","Graisse légèrement les vis. Place la cale neuve exactement dans le contour.","Serre à 5–8 N·m.","Rotation : talon légèrement libre, pied naturel. Le jeu angulaire des cales SM-SH51 aide le genou."],
+ tools:["allen","dyn_small"], torque:[["Vis de cale SPD","5–6 N·m (2,5 pour essayer)","Allen 4"]],
+ steps:["AVANT de démonter : trace le contour de l'ancienne cale au feutre sur la semelle et prends une photo.","Dévisse les 2 vis (Allen 4).","Graisse légèrement les vis. Place la cale neuve exactement dans le contour.","Serre d'abord à 2,5 N·m pour essayer, puis à 5–6 N·m (Shimano).","Rotation : talon légèrement libre, pied naturel. Le jeu angulaire des cales SM-SH51 aide le genou."],
  note:{graxx:"Specialized Recon 3.0 (SPD 2 trous)."}
 };
 
@@ -1241,7 +1242,7 @@ T.b_frotte = {q:"À chaque tour de roue j'entends un frottement de frein.", a:"�
 T.b_home = {q:"J'ai appuyé sur le levier roue démontée !", a:"Les pistons sont sortis et se touchent. Écarte-les DOUCEMENT et bien droit avec un démonte-pneu propre (sans plaquettes, ou entre les plaquettes). Puis cale de transport.", g:["g_plaquettes"]};
 // Pédales / pédalier
 T.p_rally = {q:"Mes pédales Garmin Rally ne fonctionnent plus (puissance absente, fausse ou qui décroche).", a:"Avant le SAV, dans l'ordre :<br>1. <b>Piles</b> : change-les dans CHAQUE corps de pédale (tu as acheté des LR44 avec les XC200). Le capot de pile se dévisse ; joint torique propre et en place.<br>2. <b>Serrage</b> : 34 N·m à la clé dynamométrique (embout TWB-15). Une pédale mal serrée fausse la puissance.<br>3. <b>Couplage</b> : sur l'Edge, supprime le capteur puis ré-associe-le (Menu › Capteurs › Ajouter). Mets la longueur de manivelle à 175 mm.<br>4. <b>Mise à jour</b> du logiciel des pédales (application Garmin Connect, ou Garmin Express sur PC).<br>5. <b>Étalonnage</b> (« Étalonner » dans le menu du capteur), vélo à température extérieure depuis 10–15 min.<br>Si rien ne change : SAV Garmin avec la facture (Bikeinn 08/2023 pour les XC200, Alltricks 09/2024 pour les XC100). Ne démonte pas le corps de pédale : ça annule la garantie.", g:["g_pedales"]};
-T.p_cliquetis = {q:"Mes pédales font constamment des cliquetis.", a:"Cales usées ou desserrées, pédale desserrée sur la manivelle, ou roulement de pédale. Resserre (34 N·m Garmin), contrôle les cales (5–8 N·m).", g:["g_pedales","g_cales"]};
+T.p_cliquetis = {q:"Mes pédales font constamment des cliquetis.", a:"Cales usées ou desserrées, pédale desserrée sur la manivelle, ou roulement de pédale. Resserre (34 N·m Garmin), contrôle les cales (5–6 N·m).", g:["g_pedales","g_cales"]};
 T.p_craque = {q:"Craquement à chaque coup de pédale.", a:"Cherche dans cet ordre : cale/pédale (lubrifie le contact cale-pédale, Garmin le recommande), pédale sur manivelle (graisse + couple), selle et tige, manivelles, plateaux, puis boîtier. Graxx : le press-fit BB86 est une cause fréquente.", g:["g_pedales","g_boitier"]};
 T.p_freine = {q:"Chaîne retirée, le pédalier s'arrête vite quand je le tourne.", a:"Graxx : capuchon Hollowtech trop serré (doit être 0,7–1,5 N·m) ou roulement de boîtier usé. Trail : bague de précharge trop serrée ou boîtier usé.", g:["g_hollowtech","g_praxis","g_boitier"]};
 T.p_sens = {q:"De quel côté tourner la clé pour retirer mes pédales ?", a:"Clé tenue vers le haut : pousse vers l'ARRIÈRE du vélo pour desserrer, des deux côtés. La gauche est à pas inversé, c'est pour ça que cette règle marche.", g:["g_pedales"]};
@@ -1355,7 +1356,7 @@ const SOURCES = [
  ["Park Tool – Repair Help (usure de chaîne, purge Shimano, patte)","https://www.parktool.com/en-us/blog/repair-help"],
  ["Origine – notice générale (collier de selle 4 N·m)","https://www.origine-cycles.com/documents/documentation/notice-g%C3%A9n%C3%A9rale-origine-1771245907.pdf"],
  ["Praxis – boîtier M30 BSA (40 N·m) et pédaliers M30 (48–52 N·m)","https://praxiscycles.com/wp-content/uploads/M30-THRU-BSA-DIGITAL-REVN.pdf"],
- ["DT Swiss – technologie RWS (serrage à la main 15–20 N·m)","https://www.dtswiss.com/fr/roues/technologie-roues/technologie-rws"],
+ ["DT Swiss – technologie RWS (serrage à la main)","https://www.dtswiss.com/fr/roues/technologie-roues/technologie-rws"],
  ["DT Swiss – GR 1600 Spline (moyeu 350, Ratchet 36 SL, ruban 27 mm)","https://dtswiss.com/en/wheels/wheels-road/gravel/gr-1600-spline"],
  ["René Herse – instructions pneus (tubeless 4 bar max, appoint mensuel)","https://www.renehersecycles.com/wp-content/uploads/2026/07/Tire_Instructions20260624_for_web.pdf"],
  ["Garmin – manuel Rally (34 N·m, 2 mm de jeu chaîne)","https://www8.garmin.com/manuals/webhelp/GUID-F384D11E-79B0-4D97-BB69-DD8922C20299/EN-US/GUID-2737B6EA-2B9C-4453-A7CF-0E3A4A64C960.html"],
@@ -2334,13 +2335,84 @@ const MUST_CHAINE=["La chaîne passe <b>entre les deux plaques</b> de la chape d
  "Elle passe <b>derrière la petite languette métallique</b> entre les deux galets (voir le schéma), et sur le Graxx <b>dans la cage du dérailleur avant</b>. Jamais par-dessus ni à côté d'un guide.",
  "Test à la main avant de monter dessus : 10 tours de manivelle en passant tous les pignons. <b>Aucun frottement, aucun clac à chaque tour.</b> Regarde aussi de derrière : la chaîne ne touche aucune plaque.",
  "Ça frotte à chaque tour ? <b>Arrête tout de suite</b> : rouvre le maillon rapide et repasse la chaîne, sinon tu l'abîmes (vécu le 24/12 sur le home trainer)."];
-const MUST={g_chaine_change:MUST_CHAINE, g_galets:MUST_CHAINE, g_kickr:MUST_CHAINE};
-function mustHTML(id){ const m=MUST[id]; if(!m) return "";
-  return `<div class="must"><b class="mt">Contrôle obligatoire avant de pédaler</b><ol>${m.map(x=>`<li>${x}</li>`).join("")}</ol></div>`; }
 function tipsHTML(id){
   const t=TIPS[id]; if(!t) return "";
   return `<h2 class="sec">Astuces</h2><div class="tips">${t.map((g,i)=>`<details class="tip"${i===0?" open":""}><summary>${g[0]}<span class="nbt">${g[1].length}</span></summary><ul>${g[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
 }
+
+// Contrôles obligatoires avant de pédaler, par guide (24/12/2026).
+// Sources : manuels revendeur Shimano (si.shimano.com), Garmin, Praxis, Redshift, Wahoo, Zwift, DT Swiss,
+// plus les erreurs de débutant relevées par BikeRadar, Cycling Weekly et les forums (BikeForums, Reddit).
+const S_SHIM="https://si.shimano.com", S_BR="https://www.bikeradar.com/advice/workshop/common-bike-maintenance-mistakes";
+const ROUE_TEST="Roue levée, fais-la tourner : <b>aucun frottement</b> de disque ni de pneu, aucun bruit régulier à chaque tour.";
+const FREIN_TEST="Serre le levier 10 fois à fond : il doit rester <b>ferme et s'arrêter avant de toucher le cintre</b>. Puis roule au pas et freine fort : le vélo s'arrête net.";
+const MAINS10="10 tours de manivelle à la main en passant <b>tous les pignons</b> (et les deux plateaux sur le Graxx) : aucun frottement, aucun clac, aucun saut.";
+const MUST2={
+ g_chaine_change:{c:"MUST_CHAINE", src:[["Shimano – manuel revendeur dérailleur RD-RX810 (passage de la chaîne)",S_SHIM],["KMC – MissingLink, sens de montage","https://www.kmcchain.eu/en/missinglink"],["BikeRadar – erreurs fréquentes",S_BR]]},
+ g_galets:{c:"MUST_CHAINE", x:["Galet du haut et galet du bas ne sont pas toujours identiques : <b>remets chaque galet à sa place</b> (le haut a souvent un jeu latéral, regarde les marquages « G » / « T » ou la flèche de sens).","Vis des galets à <b>2,5–5 N·m</b>, avec un peu de frein-filet si les anciennes en avaient."], src:[["Shimano – manuel revendeur RD-RX810 (galets, 2,5–5 N·m)",S_SHIM]]},
+ g_kickr:{c:"MUST_CHAINE", x:["Cassette du home trainer : <b>aucune entretoise</b> pour une 11 v route sur le KICKR ; écrou à <b>40 N·m</b>. Avec le Zwift Cog : bagues du kit dans l'ordre de la notice.","Axe traversant du vélo bien vissé dans le home trainer, levier fermé ; <b>cale entre les plaquettes</b> dès que la roue est enlevée.","Pédale doucement 1 minute en passant tous les pignons avant de lancer une séance."], src:[["Wahoo – installer une cassette sur le KICKR","https://support.wahoofitness.com"],["Zwift – notice du Zwift Cog","https://support.zwift.com"]]},
+ g_usure:{i:["Lis la jauge <b>sur plusieurs endroits</b> de la chaîne (3 points différents) : on prend la valeur la pire.","Jauge qui rentre à 0,5 % : on change la chaîne. Au-delà de 0,75 %, la cassette risque d'être usée aussi : essaie tous les pignons après."], src:[["Park Tool – CC-3.2","https://www.parktool.com/en-us/product/chain-checker-cc-3-2"]]},
+ g_nettoyage_chaine:{i:["<b>Aucun dégraissant ni lubrifiant sur les disques et les plaquettes</b> : couvre l'étrier arrière ou enlève la roue.","Chaîne <b>sèche</b> avant de lubrifier, puis 1 goutte par rouleau et essuie l'excédent.",MAINS10], src:[["Shimano – précautions freins (contamination des plaquettes)",S_SHIM]]},
+ g_lube:{i:["Lubrifiant sur l'<b>intérieur de la chaîne</b> seulement, jamais en spray près des freins.","Essuie l'excédent avec un chiffon : une chaîne trop grasse ramasse la boue.","Si une goutte touche un disque : nettoie-le à l'alcool isopropylique avant de rouler."], src:[["Shimano – précautions freins",S_SHIM]]},
+ g_lavage:{i:["Pas de jet haute pression sur les roulements (moyeux, boîtier, direction, pédales).","Après le lavage : <b>freine 10 fois</b> en roulant doucement pour sécher les disques.","Relubrifie la chaîne une fois sèche."], src:[["BikeRadar – erreurs fréquentes",S_BR]]},
+ g_mcheck:{i:["Axes de roues fermés et serrés, roues qui tournent droit.","Freins : levier ferme, s'arrête avant le cintre.","Pression des pneus vérifiée, potence alignée avec la roue, rien ne bouge en secouant le vélo."], src:[["Park Tool – inspection avant sortie","https://www.parktool.com/en-us/blog/repair-help/pre-ride-inspection"]]},
+ g_serrages:{i:["<b>Clé dynamométrique obligatoire sur le carbone</b> : ta TW-6.2 commence à 10 N·m, trop haut pour la potence (5) et le collier (4) : petite clé 2–15 N·m.","Serre en croix, par petits pas, jusqu'au clic. Ne dépasse jamais la valeur gravée sur la pièce.","Pâte de montage carbone (jamais de graisse) entre deux pièces dont une en carbone."], src:[["Ritchey – couple gravé sur la potence 4-AXIS (5 N·m)","https://ritcheylogic.com"],["Origine – notice générale","https://www.origine-cycles.com"]]},
+ g_vis_h:{i:["Tourne la vis par <b>quart de tour</b>, puis vérifie.","Test : sur le plus petit pignon, en tournant les manivelles à la main, la chaîne ne doit <b>ni tomber entre le pignon et le cadre</b>, ni frotter.",MAINS10], src:[["Shimano – manuel revendeur RD-RX810 (réglage des butées)",S_SHIM]]},
+ g_vis_l:{i:["Quart de tour par quart de tour.","<b>Test le plus important</b> : sur le plus grand pignon, pousse doucement le dérailleur vers la roue avec la main : <b>il ne doit pas aller dans les rayons</b>.",MAINS10], src:[["Shimano – manuel revendeur RD-RX810",S_SHIM],["Park Tool – réglage des butées","https://www.parktool.com/en-us/blog/repair-help/rear-derailleur-adjustment"]]},
+ g_vis_b:{i:["Sur le plus grand pignon, manivelle tournée à l'envers : le galet du haut ne doit <b>pas toucher</b> le pignon (écart de 5–6 mm environ).",MAINS10], src:[["Shimano – manuel revendeur RD-RX810 (vis B)",S_SHIM]]},
+ g_index:{i:["Molette par <b>demi-tour</b> maximum, puis repasse toutes les vitesses.","Test : chaque clic monte ou descend <b>d'un seul pignon</b>, sans bruit de « chaîne qui hésite ».",MAINS10], src:[["Shimano – manuel revendeur RD-RX810 (réglage SIS)",S_SHIM]]},
+ g_patte:{i:["Vis du dérailleur sur la patte à <b>8–10 N·m</b>.","Si tu as redressé la patte : vérifie la <b>vis L</b> (le dérailleur ne doit pas toucher les rayons sur le grand pignon).",MAINS10], src:[["Shimano – manuel revendeur RD-RX810",S_SHIM],["Park Tool – DAG-2.2","https://www.parktool.com/en-us/product/derailleur-hanger-alignment-gauge-dag-2-2"]]},
+ g_embrayage:{i:["Embrayage remis sur <b>ON</b> avant de rouler (le levier gris du dérailleur GRX).","Test : en secouant le vélo sur une bosse, la chaîne ne claque pas sur le cadre."], src:[["Shimano – manuel revendeur RD-RX810 (Shadow RD+)",S_SHIM]]},
+ g_fd_pos:{i:["Fixation du dérailleur avant à <b>5–7 N·m</b>.","Écart de <b>1 à 3 mm</b> entre la cage et les dents du grand plateau ; cage parallèle au plateau.","La chaîne passe <b>dans la cage</b> du dérailleur avant.",MAINS10], src:[["Shimano – manuel revendeur FD-RX810",S_SHIM]]},
+ g_fd_l:{i:["Petit plateau, plus grand pignon : la chaîne ne frotte pas la cage et <b>ne tombe pas côté cadre</b>.",MAINS10], src:[["Shimano – manuel revendeur FD-RX810",S_SHIM]]},
+ g_fd_h:{i:["Grand plateau, plus petit pignon : pas de frottement, et la chaîne <b>ne saute pas vers l'extérieur</b> (vers la manivelle).",MAINS10], src:[["Shimano – manuel revendeur FD-RX810",S_SHIM]]},
+ g_fd_tension:{i:["Vis de fixation du câble avant à <b>6–7 N·m</b> ; câble passé du bon côté de la vis (voir dessin de la notice).",MAINS10], src:[["Shimano – manuel revendeur FD-RX810",S_SHIM]]},
+ g_roue_depose:{i:["La roue est <b>bien au fond des pattes</b> avant de visser l'axe.","Axe vissé jusqu'au bout, levier <b>fermé et serré fort à la main</b> (DT Swiss : environ 15 N·m, jamais plus).","Le disque est passé <b>entre les deux plaquettes</b>, pas à côté.",ROUE_TEST,FREIN_TEST], src:[["DT Swiss – technologie RWS","https://www.dtswiss.com"],["Origine – notice générale","https://www.origine-cycles.com"]]},
+ g_crevaison:{i:["Mèche coupée au ras, pression remise, roue tournée trou en bas 1 minute : <b>plus de bulles</b>.","Pression contrôlée au manomètre avant de repartir."], src:[["Dynaplug – mode d'emploi","https://www.dynaplug.com"]]},
+ g_preventif:{i:["Obus de valve <b>revissé</b> et écrou de valve serré à la main.","Roue tournée et secouée pour répartir le liquide ; pression vérifiée le lendemain matin."], src:[["René Herse – montage tubeless","https://www.renehersecycles.com"]]},
+ g_pneu_change:{i:["<b>Sens de rotation</b> : respecte la flèche sur le flanc si le pneu en a une.","Talon bien en place des deux côtés : la ligne moulée sur le flanc est <b>à égale distance de la jante</b> tout autour.","Pression maxi de la jante et du pneu respectée ; pas de bulles après une nuit."], src:[["René Herse – montage et pressions","https://www.renehersecycles.com"],["DT Swiss – jantes tubeless (pression maxi)","https://www.dtswiss.com"]]},
+ g_fond_jante:{i:["Le ruban couvre <b>tous les trous de rayons</b>, bien centré, sans pli.","Trou de valve percé au bon endroit ; valve serrée ; pas de fuite après une nuit."], src:[["DT Swiss – largeur de fond de jante","https://www.dtswiss.com"]]},
+ g_dt350:{i:["Rochets remontés <b>dents contre dents</b>, ressorts à leur place, graisse DT Swiss spéciale en fine couche (trop de graisse = roue libre qui patine).","Test : roue libre qui cliquette en roue arrière, et <b>qui entraîne</b> dès qu'on pédale."], src:[["DT Swiss – entretien Ratchet EXP","https://www.dtswiss.com"]]},
+ g_fulcrum:{i:["Aucun jeu en secouant la roue montée ; elle tourne sans point dur.","La roue libre entraîne dès qu'on pédale."], src:[["Fulcrum – manuel roues","https://www.fulcrumwheels.com"]]},
+ g_cassette:{i:["Pignons posés sur la <b>cannelure large</b>, chacun dans le bon ordre, avec les entretoises du kit.","Écrou serré à <b>40 N·m</b> (Shimano 30–50).","Regarde de profil en tournant la roue : <b>aucun pignon n'ondule</b>, surtout le 11 dents.",MAINS10], src:[["Shimano – manuel revendeur CS-R7000 (30–50 N·m)",S_SHIM]]},
+ g_devoilage:{i:["Écart de moins de 1 mm au patin témoin ; pas de rayon détendu (pince deux rayons voisins).",ROUE_TEST], src:[["Park Tool – dévoilage","https://www.parktool.com/en-us/blog/repair-help/wheel-truing"]]},
+ g_disque_nettoyage:{i:["Alcool isopropylique et chiffon propre, <b>jamais de dégraissant de chaîne</b>.","Ne touche plus le disque avec les doigts ; freine 10 fois au pas avant de rouler."], src:[["Shimano – précautions freins",S_SHIM]]},
+ g_disque_check:{i:["Disque sous <b>1,5 mm</b> : on le change.","Voile visible en tournant la roue : on le redresse ou on le change."], src:[["Shimano – manuel revendeur disques (épaisseur mini 1,5 mm)",S_SHIM]]},
+ g_disque_center:{i:["<b>Flèche du disque dans le sens de rotation</b> de la roue (marquage « ROTATION » vers l'avant en haut).","Bague Center Lock à <b>40 N·m</b>.","Nettoie le disque à l'alcool après l'avoir manipulé.",ROUE_TEST,FREIN_TEST], src:[["Shimano – manuel revendeur disques Center Lock (40 N·m, sens de rotation)",S_SHIM]]},
+ g_redresser:{i:["Petits gestes, gants propres, disque nettoyé après.",ROUE_TEST,FREIN_TEST], src:[["Park Tool – redresser un disque","https://www.parktool.com"]]},
+ g_plaquettes:{i:["Plaquettes posées <b>garniture face au disque</b>, avec le <b>ressort en papillon</b> entre les deux, puis la goupille et sa sécurité.","Disques marqués « Resin pad only » : <b>plaquettes résine (L05A) uniquement</b>, jamais de métal (L04C).","<b>Ne presse jamais le levier sans disque</b> ou sans cale entre les plaquettes.",ROUE_TEST,FREIN_TEST,"Rodage avant de rouler normalement (voir le guide Rodage)."], src:[["Shimano – manuel revendeur étriers BR-RX810/RX400 (plaquettes, ressort, goupille)",S_SHIM]]},
+ g_centrage:{i:["Vis de l'étrier à <b>6–8 N·m</b>, serrées en alternant.",ROUE_TEST,FREIN_TEST], src:[["Shimano – manuel revendeur BR-RX810",S_SHIM]]},
+ g_rodage:{i:["10 à 20 freinages de 25 km/h à presque l'arrêt, sans bloquer la roue, sur route sûre.","Le freinage doit être <b>progressif et puissant</b> après ; sinon recommence."], src:[["Shimano – rodage des plaquettes",S_SHIM]]},
+ g_purge:{i:["<b>Huile minérale Shimano uniquement</b>, jamais de liquide DOT.","Vis de purge de l'étrier à <b>4–6 N·m</b>, vis du réservoir du levier à <b>0,5–1 N·m</b>.","Essuie tout, puis <b>nettoie disque et plaquettes</b> ; plaquettes touchées par l'huile = à changer.",FREIN_TEST], src:[["Shimano – manuel revendeur purge (huile minérale, couples)",S_SHIM]]},
+ g_levier:{i:["Levier qui s'arrête bien avant le cintre, même serré fort.",FREIN_TEST], src:[["Shimano – manuel revendeur ST-RX810",S_SHIM]]},
+ g_fuite:{i:["Aucune trace d'huile sur l'étrier, la durite, le levier ni le disque.","Fuite trouvée : <b>ne roule pas</b>, change les plaquettes touchées et répare."], src:[["Shimano – précautions freins",S_SHIM]]},
+ g_pedales:{i:["Pédale <b>gauche à pas inversé</b> (marquée L) : elle se visse dans le sens antihoraire.","Les premiers tours <b>à la main</b> : si ça force, c'est que le filetage est croisé, recommence.","Garmin Rally XC100/XC200 : <b>34 N·m</b> (sinon la puissance est fausse), filetage graissé."], src:[["Garmin – installer les pédales Rally (34 N·m)","https://www8.garmin.com/manuals/webhelp/GUID-F384D11E-79B0-4D97-BB69-DD8922C20299/EN-GB/GUID-2737B6EA-2B9C-4453-A7CF-0E3A4A64C960.html"],["Shimano – pédales (35–55 N·m)",S_SHIM]]},
+ g_tension_spd:{i:["<b>Même nombre de crans</b> sur les deux côtés de chaque pédale.","Test : tu déclipses facilement en tournant le talon vers l'extérieur, à l'arrêt, appuyé contre un mur."], src:[["Shimano – pédales SPD (réglage de tension)",S_SHIM]]},
+ g_cales:{i:["Chaque cale <b>remise exactement dans le contour</b> tracé sur sa chaussure, même angle.","Vis serrées à <b>5–6 N·m</b> (Shimano), après un premier serrage à 2,5 N·m pour essayer.","Test : clipse et déclipse 10 fois de chaque pied, appuyé contre un mur."], src:[["Shimano – pédales et cales SPD (5–6 N·m)","https://cdn.shopify.com/s/files/1/0065/0867/5137/files/Shimano_-_Pedals_2017.pdf"]]},
+ g_hollowtech:{i:["Capuchon gauche à <b>0,7–1,5 N·m</b> (juste pour supprimer le jeu), <b>avant</b> les vis de serrage.","Plaque de sécurité enfoncée, puis vis de la manivelle gauche à <b>12–14 N·m</b>, en alternant.","Test : aucun jeu latéral en tirant la manivelle, rotation libre.",MAINS10], src:[["Shimano – manuel revendeur FC-RX810 (0,7–1,5 et 12–14 N·m)",S_SHIM]]},
+ g_praxis:{i:["Manivelles à 180°, entretoises du kit à leur place.","Vis de manivelle 8 mm à <b>48–52 N·m</b> (notice Praxis M30).","Test : aucun jeu latéral, rotation libre.",MAINS10], src:[["Praxis – notice pédaliers M30 (48–52 N·m)","https://praxiscycles.com/wp-content/uploads/M30-THRU-BSA-DIGITAL-REVN.pdf"]]},
+ g_plateau:{i:["Plateau dans le bon sens : <b>le petit ergot</b> derrière la manivelle, inscriptions vers l'extérieur.","Vis de plateau GRX à <b>12–16 N·m</b>, en croix.",MAINS10], src:[["Shimano – manuel revendeur FC-RX810",S_SHIM]]},
+ g_boitier:{i:["Graxx (PF86 emmanché) : <b>presse obligatoire</b>, jamais au marteau.","Trail (Praxis M30 fileté) : <b>cuvette droite à pas inversé</b>, filetages graissés, 40 N·m.","Test : aucun jeu, rotation libre, aucun craquement en pédalant fort."], src:[["Praxis – boîtier M30 BSA","https://praxiscycles.com/wp-content/uploads/M30-THRU-BSA-DIGITAL-REVN.pdf"],["Shimano – SM-BB72-41B",S_SHIM]]},
+ g_aligner:{i:["Vis de potence à <b>5 N·m</b> en alternant ; écart égal en haut et en bas de la plaque.","Roue entre les jambes : cintre bien perpendiculaire. Puis freine roue avant et pousse : rien ne bouge."], src:[["Ritchey – potence 4-AXIS (5 N·m)","https://ritcheylogic.com"]]},
+ g_jeu_dir:{i:["<b>Ordre</b> : capot du haut (top cap) d'abord pour supprimer le jeu, <b>ensuite</b> les vis de potence à 5 N·m.","Test : frein avant serré, bascule le vélo d'avant en arrière : <b>aucun clac</b>. Guidon qui tourne librement sans point dur."], src:[["Park Tool – réglage de direction","https://www.parktool.com/en-us/blog/repair-help/threadless-headset-service"]]},
+ g_direction_graisse:{i:["Roulements remis <b>dans le bon sens</b> (biseau contre biseau), bagues fendues à leur place.","Puis même contrôle que « Régler le jeu de direction »."], src:[["Park Tool – entretien direction","https://www.parktool.com/en-us/blog/repair-help/threadless-headset-service"]]},
+ g_guidoline:{i:["Leviers et câbles <b>avant</b> la guidoline : vérifie que les freins marchent avant d'enrouler.","Enroulée de l'extrémité vers le centre, bouchons bien enfoncés."], src:[["Lizard Skins – pose DSP","https://www.lizardskins.com"]]},
+ g_potence:{i:["Potence Ritchey : <b>5 N·m</b> maximum, en croix ; cintre carbone : pâte de montage.","Écart égal en haut et en bas de la plaque avant.","Test : roue avant entre les jambes, force sur le cintre : rien ne tourne ni ne glisse."], src:[["Ritchey – couple gravé sur la potence","https://ritcheylogic.com"]]},
+ g_cables:{i:["<b>Embouts</b> sur chaque bout de gaine ; câble passé du bon côté de la vis du dérailleur.","Vis de fixation du câble à <b>6–7 N·m</b> ; embout de câble serti.",MAINS10], src:[["Shimano – manuel revendeur RD-RX810 / ST-RX810",S_SHIM]]},
+ g_manette_gauche:{i:["Après tout démontage du levier : <b>purge du frein avant</b>, puis contrôle frein.",FREIN_TEST,MAINS10], src:[["Shimano – manuel revendeur ST-RX810",S_SHIM]]},
+ g_manette_chute:{i:["Collier du levier à <b>6–8 N·m</b> ; les deux leviers à la même hauteur.",FREIN_TEST], src:[["Shimano – manuel revendeur ST-RX810",S_SHIM]]},
+ g_shockstop:{i:["Ligne <b>MIN de la tige jamais visible</b> au-dessus du collier (100 mm enfoncés au minimum).","Collier de selle Origine à <b>4 N·m</b> maximum ; pâte de montage carbone.","Selle à plat, puis test : tu t'assois et tu rebondis, rien ne glisse ni ne grince."], src:[["Redshift – notice tige ShockStop","https://cdn.shopify.com/s/files/1/0089/1220/7951/files/Instructions_-_ShockStop_Seatpost_-_Rev_3.pdf"]]},
+ g_shockstop_stem:{i:["Couple <b>gravé sur la potence</b> (5 N·m) ; ne jamais desserrer la vis du pivot principal.","Test : frein avant serré, appuie fort sur le cintre : il s'enfonce puis revient, sans clac."], src:[["Redshift – notice potence ShockStop","https://cdn.shopify.com/s/files/1/0089/1220/7951/files/Instructions_-_ShockStop_Stem_90-120mm_-_Rev_9_A4.pdf"]]},
+ g_pneu_saison:{i:["Mêmes contrôles que « Changer un pneu tubeless » ; en 42 mm, <b>au moins 4–6 mm</b> entre le pneu et le cadre.",ROUE_TEST], src:[["René Herse – pressions","https://www.renehersecycles.com"]]},
+ g_cadre:{i:["Fissure, éclat ou bruit sourd en tapotant une pièce de monnaie : <b>ne roule pas</b>, montre-le à Origine."], src:[["Origine – notice générale","https://www.origine-cycles.com"]]},
+ g_portebagage:{i:["Vis à <b>5 N·m</b> avec frein-filet ; porte-bagages qui ne touche ni le pneu ni l'étrier.","Charge maxi respectée ; test en secouant fort."], src:[["Tubus – notice de montage","https://www.tubus.com"]]},
+ g_remise_neuf:{i:["Chaque pièce remontée suit <b>l'encadré de son propre guide</b>.","Avant la première sortie : M-check complet, puis 10 minutes au calme près de chez toi."], src:[]},
+ g_remise_neuf_trail:{i:["Chaque pièce remontée suit <b>l'encadré de son propre guide</b>.","Avant la première sortie : M-check complet, puis 10 minutes au calme près de chez toi."], src:[]}
+};
+function mustHTML(id){ const m=MUST2[id]; if(!m) return "";
+  const items=(m.c==="MUST_CHAINE"?MUST_CHAINE.concat(m.x||[]):m.i);
+  const src=(m.src||[]).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(" · ");
+  return `<div class="must"><b class="mt">Contrôle obligatoire avant de pédaler</b><ol>${items.map(x=>`<li>${x}</li>`).join("")}</ol>${src?`<p class="msrc">Sources : ${src}</p>`:""}</div>`; }
 
 function viewGuide(id){
   const g=G[id]; const b=bike();
