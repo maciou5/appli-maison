@@ -187,8 +187,8 @@ $('#nouveau').onclick = async () => {
 let courant = null, soucis = [];
 async function ouvrirTest(id, hist = true) { courant = id; soucis = []; va('test', hist); }
 async function pageTest() {
-  let t, p;
-  const charge = async () => { const l = await testsDe(reg.velo), i = l.findIndex(x => x.id === courant); t = l[i]; p = l[i - 1]; };
+  let t, p, tous;
+  const charge = async () => { const l = tous = await testsDe(reg.velo), i = l.findIndex(x => x.id === courant); t = l[i]; p = l[i - 1]; };
   await charge(); if (!t) return va('accueil', false);
   $('#tTitre').textContent = `Test ${t.n}`;
   const c = Number.isFinite(t.pli) ? avisTest(t) : null;
@@ -196,6 +196,7 @@ async function pageTest() {
   <div class="actions"><button class="btn gros" id="ajouter">Ajouter des vidéos</button><button class="btn clair gros" id="direct">Filmer en direct</button></div>
   <p class="doux">Tu peux en choisir plusieurs d'un coup. L'appli reconnaît la jambe droite, la gauche, la vue de derrière et la vidéo debout.</p><p><button class="lien" data-guide="video-cote">Où poser le téléphone ?</button></p>`;
   const reglages = `<h2>Réglages du vélo</h2><p id="diff"></p>
+  ${tous.length > 1 ? `<label class="champ">Tu as remis le réglage d'un autre test ?<select id="copier"><option value="">Non</option>${tous.filter(x => x.id !== t.id).map(x => `<option value="${x.id}">Oui, comme le test ${x.n} (${html(resume(x))})</option>`).join('')}</select></label>` : ''}
   <div id="photos"></div><button class="btn clair gros" id="ajoutPhotos">Ajouter des photos</button>
   <p class="doux">Photographie la tige de selle, le chariot ou les cales. Envoie les photos à Claude, qui remplit les réglages à ta place.</p>
   <details><summary>Corriger les réglages à la main</summary>${REGLAGES.map(r => `<div class="reglage"><span>${r.nom}<small data-sens="${r.k}"></small></span><span class="pas"><button data-r="${r.k}" data-d="-${r.pas}" aria-label="${r.nom}, ${r.moins}">−</button><output data-v="${r.k}"></output><button data-r="${r.k}" data-d="${r.pas}" aria-label="${r.nom}, ${r.plus}">+</button></span></div>`).join('')}
@@ -226,6 +227,7 @@ async function pageTest() {
   $$('[data-g]').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k, v = +b.dataset.g; t[k] = t[k] === v ? null : v; sauve(); [...b.parentNode.children].forEach(x => x.classList.toggle('on', +x.dataset.g === t[k])); });
   $('#ajoutPhotos').onclick = () => { $('#fichierPhotos').onchange = ajoutPhotos; $('#fichierPhotos').click(); };
   const ajoutPhotos = async ev => { const l = [...ev.target.files]; ev.target.value = ''; t.photos = [...(t.photos || [])]; for (const f of l) { try { t.photos.push(await reduire(f)); } catch { soucis.push({ nom: f.name, raison: 'Je n\'arrive pas à lire cette photo.' }); } } await sauve(); pageTest(); };
+  if ($('#copier')) $('#copier').onchange = async ev => { const x = tous.find(x => x.id === +ev.target.value); if (!x) return; t.reg = { ...x.reg }; t.autre = x.autre; await sauve(); pageTest(); };
   $('#masquer').onclick = async () => { t.masque = true; await sauve(); va('accueil', false); history.replaceState({ e: 'accueil' }, ''); };
   $('#ajouter').onclick = () => $('#fichier').click();
   $('#direct').onclick = () => { majPrep(); va('prep'); charger().catch(() => {}); };
