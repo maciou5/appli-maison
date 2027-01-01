@@ -51,7 +51,7 @@ async function testsDe(velo) {
   for (const t of l) {
     t.debout = t.val.debout?.v ?? l.filter(x => x.val.debout && new Date(x.id).toDateString() === new Date(t.id).toDateString()).at(-1)?.val.debout.v ?? NaN;
     t.selle = fi.selle?.v ? fi.selle.v + ((t.reg.h || 0) - (fi.selle.h || 0)) / 10 : NaN;
-    t.trop = t.selle - SELLE * fi.entrejambe?.v;
+    t.trop = t.selle - SELLE * fi.entrejambe?.v; t.bec = fi.bec?.v ?? NaN;
   }
   return l;
 }
@@ -59,7 +59,7 @@ async function testsDe(velo) {
 const cleMesure = (velo, k) => (MESURES[k].corps ? 'corps' : velo) + '|' + k;
 async function fiche(velo) { const l = new Map((await lire('fiche')).map(x => [x.id, x])); return Object.fromEntries(Object.keys(MESURES).map(k => [k, l.get(cleMesure(velo, k))])); }
 const ecrireMesure = m => bd('fiche', 'readwrite', s => s.put(m));
-const nu = ({ n, videos, val, pli, sur, debout, selle, trop, ...t }) => t;
+const nu = ({ n, videos, val, pli, sur, debout, selle, trop, bec, ...t }) => t;
 
 /* ---------- écrans ---------- */
 let ecran = 'accueil';
@@ -125,7 +125,8 @@ const douleurs = t => [t.genou != null && `genou ${t.genou}/10`, t.hanche != nul
 function controles(t) {
   const j = VUES.slice(0, 2).map(n => t.val[n]).filter(x => x?.nb > 1), l = [
     Number.isFinite(t.debout) ? [Math.abs(DEBOUT - t.debout) < 6, `Debout, jambe tendue : ${nb(t.debout, '°')} lus, environ ${DEBOUT}° attendus.`] : [null, 'Debout, jambe tendue : pas encore filmé.', 'debout'],
-    Number.isFinite(t.trop) ? [t.trop <= 1.5 && t.trop >= -3, `Selle à ${t.selle.toFixed(1).replace('.', ',')} cm, soit ${Math.abs(t.trop) < .5 ? 'au repère' : `${Math.abs(t.trop).toFixed(1).replace('.', ',')} cm ${t.trop > 0 ? 'au-dessus' : 'au-dessous'} du repère`} tiré de ton entrejambe.`] : [null, 'Hauteur de selle et entrejambe : à mesurer.', 'entrejambe'],
+    Number.isFinite(t.trop) ? [t.trop <= 1.5 && t.trop >= -3, `Milieu de la selle à ${t.selle.toFixed(1).replace('.', ',')} cm, soit ${Math.abs(t.trop) < .5 ? 'au repère' : `${Math.abs(t.trop).toFixed(1).replace('.', ',')} cm ${t.trop > 0 ? 'au-dessus' : 'au-dessous'} du repère`} tiré de ton entrejambe.`] : [null, 'Hauteur de selle et entrejambe : à mesurer.', Number.isFinite(t.selle) ? 'entrejambe' : 'hauteur-selle'],
+    Number.isFinite(t.bec) ? [t.bec <= 25, `Bec ${nb(Math.abs(t.bec))} mm ${t.bec >= 0 ? 'plus bas' : 'plus haut'} que l'arrière : ${t.bec <= 25 ? 'on n\'y touche pas' : 'trop penché, à redresser avant de baisser'}.`] : [null, 'Inclinaison de la selle : à mesurer.', 'inclinaison'],
     j.length ? [true, `Ta marge d'erreur : ${nb(Math.max(...j.map(x => x.marge)), '°')} entre deux vidéos du même réglage.`] : [null, 'Marge d\'erreur : filme deux fois le même réglage.', 'video-cote']];
   return `<h2>Peut-on croire la mesure ?</h2><ul class="controles">${l.map(([ok, x, g]) => `<li class="${ok === null ? 'afaire' : ok ? 'ok' : 'non'}"><span>${x}</span>${g && GUIDES.some(y => y.id === g) ? `<button class="lien" data-guide="${g}">Comment faire</button>` : ''}</li>`).join('')}</ul>`;
 }
@@ -135,7 +136,7 @@ const pied = t => {
   return `<ul class="jambes">${j.map(n => `<li><b>${n[0].toUpperCase() + n.slice(1)}</b> : genou ${nb(t.val[n].v, '°')}, pointe du pied ${sens(t.val[n].pied)}, ${nb(t.val[n].cadence)} tr/min</li>`).join('')}</ul>`;
 };
 const avis = e => e.fiable ? conseil(e.bas) : { etat: 'limite', titre: 'Mesure peu sûre', action: e.source === 'caméra' && e.ips < 15 ? 'Le téléphone suit trop lentement en direct. Filme 30 secondes avec l\'appareil photo, puis ajoute la vidéo.' : 'La jambe a été mal vue par moments. Refais une vidéo avec plus de lumière avant de toucher à la selle.' };
-const avisTest = t => t.sur ? conseilTest(t.pli, t.debout, t.trop) : { etat: 'limite', titre: 'Mesure peu sûre', action: 'Ajoute une vidéo de côté mieux éclairée avant de toucher à la selle.' };
+const avisTest = t => t.sur ? conseilTest(t.pli, t.debout, t.trop, t.bec) : { etat: 'limite', titre: 'Mesure peu sûre', action: 'Ajoute une vidéo de côté mieux éclairée avant de toucher à la selle.' };
 const jour = id => new Date(id).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const memeCadre = (a, b) => a && b && Math.abs(a.l / b.l - 1) <= .06 && Math.hypot(a.x - b.x, a.y - b.y) <= .05 && Math.abs(a.r - b.r) <= .05;
 const change = (t, p) => REGLAGES.map(r => ({ r, d: (t.reg[r.k] || 0) - (p?.reg[r.k] || 0) })).filter(x => x.d).map(x => `${x.r.court} ${signe(x.d, x.r.u)}`).concat(t.autre && t.autre !== p?.autre ? [t.autre] : []);
@@ -255,7 +256,7 @@ async function charge(f) {
   const la = new Map((await lire('tests')).map(t => [t.id, t])), le = new Map((await lire('essais')).map(e => [e.id, e]));
   for (const t of o.tests) { const a = la.get(t.id); T.push({ ...t, photos: await Promise.all(t.photos.map(enImage)), genou: a?.genou ?? t.genou ?? null, hanche: a?.hanche ?? t.hanche ?? null, lendemain: a?.lendemain ?? t.lendemain ?? null, note: a?.note || t.note || '', masque: a?.masque }); }
   for (const e of o.essais) if (!le.has(e.id)) E.push({ ...e, image: await enImage(e.image) }); // une vidéo déjà là garde tes corrections
-  for (const t of T) await ecrireTest(t); for (const e of E) await ecrire(e); for (const m of F) await ecrireMesure(m);
+  for (const t of T) await ecrireTest(t); for (const e of E) await ecrire(e); const lf = new Map((await lire('fiche')).map(m => [m.id, m])); for (const m of F) if (!(lf.get(m.id)?.date > m.date)) await ecrireMesure(m); // ta mesure plus récente gagne
   reg.velo = T.at(-1)?.velo || reg.velo; garder(); return T.length;
 }
 $('#charger').onclick = () => $('#fichierClaude').click();
@@ -543,8 +544,8 @@ let guide = null;
 async function pageGuides() {
   const f = await fiche(reg.velo), z = $('#gListe'); z.innerHTML = '';
   for (const g of GUIDES) {
-    const b = document.createElement('button'), m = g.mesures || [], fait = m.filter(k => f[k]?.v || f[k]?.photos?.length); b.className = 'essai guide'; b.dataset.guide = g.id;
-    b.innerHTML = `<img alt="" src="schemas/${g.schema}.svg"><span><b>${html(g.titre)}</b><br><small>${m.length ? fait.length ? m.map(k => f[k]?.v ? `${MESURES[k].nom} : ${String(f[k].v).replace('.', ',')} cm` : f[k]?.photos?.length ? `${MESURES[k].nom} : photo ajoutée` : '').filter(Boolean).join('<br>') : 'à mesurer' : html(g.court || '')}</small></span>`;
+    const b = document.createElement('button'), m = g.mesures || [], fait = m.filter(k => Number.isFinite(f[k]?.v) || f[k]?.photos?.length); b.className = 'essai guide'; b.dataset.guide = g.id;
+    b.innerHTML = `<img alt="" src="schemas/${g.schema}.svg"><span><b>${html(g.titre)}</b><br><small>${m.length ? fait.length ? m.map(k => Number.isFinite(f[k]?.v) ? `${MESURES[k].nom} : ${String(f[k].v).replace('.', ',')} ${MESURES[k].u || 'cm'}${f[k].env ? ' environ' : ''}` : f[k]?.photos?.length ? `${MESURES[k].nom} : photo ajoutée` : '').filter(Boolean).join('<br>') : 'à mesurer' : html(g.court || '')}</small></span>`;
     z.append(b);
   }
 }
@@ -553,7 +554,7 @@ async function pageGuide() {
   $('#gTitre').textContent = g.titre;
   $('#gCorps').innerHTML = `<p>${html(g.pourquoi)}</p><img class="schema" alt="${html(g.alt || g.titre)}" src="schemas/${g.schema}.svg">${g.materiel ? `<p><b>Il te faut :</b> ${html(g.materiel)}</p>` : ''}
   <ol class="consignes">${g.etapes.map(x => `<li>${html(x)}</li>`).join('')}</ol>${g.voir ? `<p class="note bon"><b>C'est bon si :</b> ${html(g.voir)}</p>` : ''}${g.erreur ? `<p class="note"><b>L'erreur à éviter :</b> ${html(g.erreur)}</p>` : ''}
-  ${(g.mesures || []).map(k => `<div class="champ"><label for="m-${k}">${MESURES[k].nom}, en cm</label><input id="m-${k}" data-m="${k}" type="text" inputmode="decimal" autocomplete="off" value="${f[k]?.v ? String(f[k].v).replace('.', ',') : ''}"><p class="doux" id="e-${k}"></p>
+  ${(g.mesures || []).map(k => `<div class="champ"><label for="m-${k}">${MESURES[k].nom}, en ${MESURES[k].u || 'cm'}</label><input id="m-${k}" data-m="${k}" type="text" inputmode="decimal" autocomplete="off" value="${Number.isFinite(f[k]?.v) ? String(f[k].v).replace('.', ',') : ''}"><p class="doux" id="e-${k}">${f[k]?.env ? 'Chiffre approximatif, à remesurer.' : ''}</p>
   <div class="photos" data-p="${k}"></div><button class="btn clair gros" data-mp="${k}">${html(g.photo ? 'Ajouter la photo' : 'Ajouter une photo du mètre')}</button></div>`).join('')}
   ${g.mesures?.length ? `<p class="doux">${g.photo ? html(g.photo) + ' ' : ''}Chiffre ou photo, au choix. Avec une photo, Claude lit le mètre à ta place : envoie-la dans la discussion.</p>` : ''}`;
   const garde = async (k, d) => { const a = f[k] || { id: cleMesure(reg.velo, k), photos: [] }; f[k] = { ...a, ...d, date: Date.now() }; if (k === 'selle' && 'v' in d) f[k].h = derT?.reg.h || 0; await ecrireMesure(f[k]); };
@@ -561,8 +562,8 @@ async function pageGuide() {
   (g.mesures || []).forEach(voir);
   $$('[data-m]').forEach(i => i.onchange = async () => {
     const k = i.dataset.m, M = MESURES[k], v = parseFloat(i.value.replace(',', '.')), e = $('#e-' + k);
-    if (i.value.trim() && !(v >= M.min && v <= M.max)) { e.textContent = `Entre ${M.min} et ${M.max} cm. Rien n'est enregistré.`; return; }
-    await garde(k, { v: i.value.trim() ? v : null }); e.textContent = 'Enregistré.';
+    if (i.value.trim() && !(v >= M.min && v <= M.max)) { e.textContent = `Entre ${M.min} et ${M.max} ${M.u || 'cm'}. Rien n'est enregistré.`; return; }
+    await garde(k, { v: i.value.trim() ? v : null, env: false }); e.textContent = 'Enregistré.';
   });
   $$('[data-mp]').forEach(b => b.onclick = () => { const k = b.dataset.mp, q = $('#fichierPhotos'); q.onchange = async ev => { const l = [...ev.target.files]; ev.target.value = ''; const p = [...(f[k]?.photos || [])]; for (const x of l) try { p.push(await reduire(x)); } catch { $('#e-' + k).textContent = 'Je n\'arrive pas à lire cette photo.'; } await garde(k, { photos: p }); voir(k); }; q.click(); });
 }

@@ -116,13 +116,15 @@ export function conseil(pli) {
 // trop : hauteur de selle moins 0,885 x entrejambe, en cm (repère grossier).
 export const SELLE = .885;
 export const DEBOUT = 10; // angle lu d'ordinaire sur une jambe droite, debout
-export function conseilTest(pli, debout, trop) {
+export function conseilTest(pli, debout, trop, bec) {
   const c = conseil(pli), e = Number.isFinite(debout) ? DEBOUT - debout : 0;
   if (e >= 6) return { etat: 'limite', titre: 'Mesure à vérifier', action: `Debout, jambe tendue, l'appli lit ${Math.round(debout)}° au lieu d'environ ${DEBOUT}°. Ton vrai pli est plutôt vers ${Math.round(pli + e)}°. Vérifie les gommettes avant de toucher à la selle.` };
   if (Math.round(pli) >= 28) return c;
   if (!Number.isFinite(debout)) return { ...c, action: 'Avant de baisser, vérifie la mesure : filme-toi debout, jambe tendue.' };
   if (!Number.isFinite(trop)) return { ...c, action: 'Avant de baisser, mesure ton entrejambe et ta hauteur de selle.' };
-  return trop > 1.5 ? { ...c, action: 'Baisse de 10 mm, puis refilme. Si une douleur monte de 2 points, reviens en arrière.' } : { etat: 'limite', titre: 'Les mesures se contredisent', action: 'La vidéo dit trop haute, le mètre dit que non. Ne baisse pas : vérifie les gommettes.' };
+  if (trop > 1.5 && !Number.isFinite(bec)) return { ...c, action: 'Avant de baisser, mesure l\'inclinaison de la selle.' };
+  if (trop > 1.5 && bec > 25) return { ...c, action: `Le bec est ${Math.round(bec)} mm plus bas que l'arrière, c'est trop penché. Redresse la selle avant de la baisser, puis remesure et refilme.` };
+  return trop > 1.5 ? { ...c, action: 'Baisse de 10 mm, pas plus, puis refilme. Si une douleur monte de 2 points, reviens en arrière.' } : { etat: 'limite', titre: 'Les mesures se contredisent', action: 'La vidéo dit trop haute, le mètre dit que non. Ne baisse pas : vérifie les gommettes.' };
 }
 
 // Vue de dos : pente du haut du cuissard (peau ou maillot clair au-dessus, noir en dessous).
