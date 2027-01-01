@@ -74,3 +74,4 @@ details{margin:12px 0}summary{min-height:44px;display:flex;align-items:center;fo
 .note{border:1px solid var(--trait);border-radius:8px;padding:10px 12px;background:#fff;color:var(--encre)}
 .photos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.photos img{width:96px;height:96px;object-fit:cover;border-radius:6px}.photos img.grande{width:100%;height:auto}
 .jambes{list-style:none;padding:0;margin:6px 0}
+#gMsg:empty{display:none}#gMsg{color:var(--vert);font-weight:600}.guide em{font-style:normal;font-weight:600;font-size:14px;color:var(--vert);margin-left:8px}.guide em::before{content:'✓ '}

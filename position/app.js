@@ -544,8 +544,8 @@ let guide = null;
 async function pageGuides() {
   const f = await fiche(reg.velo), z = $('#gListe'); z.innerHTML = '';
   for (const g of GUIDES) {
-    const b = document.createElement('button'), m = g.mesures || [], fait = m.filter(k => Number.isFinite(f[k]?.v) || f[k]?.photos?.length); b.className = 'essai guide'; b.dataset.guide = g.id;
-    b.innerHTML = `<img alt="" src="schemas/${g.schema}.svg"><span><b>${html(g.titre)}</b><br><small>${m.length ? fait.length ? m.map(k => Number.isFinite(f[k]?.v) ? `${MESURES[k].nom} : ${String(f[k].v).replace('.', ',')} ${MESURES[k].u || 'cm'}${f[k].env ? ' environ' : ''}` : f[k]?.photos?.length ? `${MESURES[k].nom} : photo ajoutée` : '').filter(Boolean).join('<br>') : 'à mesurer' : html(g.court || '')}</small></span>`;
+    const b = document.createElement('button'), m = g.mesures || [], fait = m.filter(k => Number.isFinite(f[k]?.v) || f[k]?.photos?.length); b.className = 'essai guide' + (m.length && fait.length === m.length ? ' fait' : ''); b.dataset.guide = g.id;
+    b.innerHTML = `<img alt="" src="schemas/${g.schema}.svg"><span><b>${html(g.titre)}</b>${m.length && fait.length === m.length ? '<em>Fait</em>' : ''}<br><small>${m.length ? fait.length ? m.map(k => Number.isFinite(f[k]?.v) ? `${MESURES[k].nom} : ${String(f[k].v).replace('.', ',')} ${MESURES[k].u || 'cm'}${f[k].env ? ' environ' : ''}` : f[k]?.photos?.length ? `${MESURES[k].nom} : photo ajoutée` : '').filter(Boolean).join('<br>') : 'à mesurer' : html(g.court || '')}</small></span>`;
     z.append(b);
   }
 }
@@ -557,7 +557,7 @@ async function pageGuide() {
   ${(g.mesures || []).map(k => `<div class="champ"><label for="m-${k}">${MESURES[k].nom}, en ${MESURES[k].u || 'cm'}</label><input id="m-${k}" data-m="${k}" type="text" inputmode="decimal" autocomplete="off" value="${Number.isFinite(f[k]?.v) ? String(f[k].v).replace('.', ',') : ''}"><p class="doux" id="e-${k}">${f[k]?.env ? 'Chiffre approximatif, à remesurer.' : ''}</p>
   <div class="photos" data-p="${k}"></div><button class="btn clair gros" data-mp="${k}">${html(g.photo ? 'Ajouter la photo' : 'Ajouter une photo du mètre')}</button></div>`).join('')}
   ${g.mesures?.length ? `<p class="doux">${g.photo ? html(g.photo) + ' ' : ''}Chiffre ou photo, au choix. Avec une photo, Claude lit le mètre à ta place : envoie-la dans la discussion.</p>` : ''}`;
-  const garde = async (k, d) => { const a = f[k] || { id: cleMesure(reg.velo, k), photos: [] }; f[k] = { ...a, ...d, date: Date.now() }; if (k === 'selle' && 'v' in d) f[k].h = derT?.reg.h || 0; await ecrireMesure(f[k]); };
+  const garde = async (k, d) => { const a = f[k] || { id: cleMesure(reg.velo, k), photos: [] }; f[k] = { ...a, ...d, date: Date.now() }; if (k === 'selle' && 'v' in d) f[k].h = derT?.reg.h ?? a.h ?? 0; await ecrireMesure(f[k]); };
   const voir = k => { const z = $(`[data-p="${k}"]`); z.innerHTML = ''; for (const b of f[k]?.photos || []) { const i = document.createElement('img'); i.alt = 'Photo de la mesure'; image64(i, b); i.onclick = () => i.classList.toggle('grande'); z.append(i); } };
   (g.mesures || []).forEach(voir);
   $$('[data-m]').forEach(i => i.onchange = async () => {
@@ -569,5 +569,21 @@ async function pageGuide() {
 }
 $('#guidesBtn').onclick = () => va('guides');
 
-history.replaceState({ e: 'accueil' }, ''); accueil();
+// Lien préparé par Claude : …/position/#mesures=Graxx;<date>;<hauteur du réglage>;selle:83~,bec:25~ (~ = approximatif).
+// Ce qui suit # reste sur le téléphone. Le lien peut être rouvert sans risque : la mesure la plus récente gagne.
+async function mesuresDuLien() {
+  const m = /^#mesures=([^;]+);(\d+);(-?\d+);(.+)$/.exec(decodeURIComponent(location.hash)); if (!m) return 0;
+  await pret; const [, velo, date, h, l] = m, deja = new Map((await lire('fiche')).map(x => [x.id, x])); let n = 0;
+  for (const c of l.split(',')) {
+    const [k, x] = c.split(':'), M = Object.hasOwn(MESURES, k) && MESURES[k], v = parseFloat(x); if (!M || !(v >= M.min && v <= M.max)) continue;
+    const id = cleMesure(velo, k), a = deja.get(id); n++;
+    if (!(a?.date > +date)) await ecrireMesure({ id, photos: a?.photos || [], v, env: x.endsWith('~'), h: +h, date: +date });
+  }
+  if (n) { reg.velo = velo; garder(); } return n;
+}
+async function demarrer() {
+  history.replaceState({ e: 'accueil' }, ''); let n = 0; try { n = await mesuresDuLien(); } catch (e) { console.error(e); }
+  await accueil(); if (n) { $('#gMsg').textContent = `${n} mesures enregistrées dans l'appli.`; va('guides'); }
+}
+addEventListener('hashchange', demarrer); demarrer();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
