@@ -34,12 +34,18 @@ svg text{font-family:Plex,sans-serif;fill:var(--gris);font-size:13px}
 .essai img{width:72px;height:72px;object-fit:cover;border-radius:6px;grid-row:span 2;background:var(--trait)}
 .essai strong{font:500 26px PlexMono,monospace}
 .essai small{color:var(--gris);font-size:14px}
-.essai svg{grid-column:2/4;margin:0}
+
+.essai img,.essai .vide{align-self:start;grid-row:auto}.essai .vide{width:72px;height:72px;border:1px dashed var(--gris);border-radius:6px}
+.essai ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--gris)}.essai li{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;white-space:nowrap}.essai li strong{font-size:20px;color:var(--encre)}
+.essai.ecarte{opacity:.5}
+.alerte{border:1px solid var(--rouge);border-radius:8px;padding:10px 12px;background:#fff}
+.reglage{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--trait);padding:9px 0;font-weight:600}.reglage small{display:block;font-weight:400;color:var(--gris);font-size:14px}
+input:not([type=file]),select{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--trait);border-radius:8px;background:#fff;color:inherit;font:400 17px Plex,sans-serif;padding:0 10px}
 .consignes{padding-left:24px;margin:4px 0 20px}.consignes li{margin:10px 0}.consignes li::marker{color:var(--accent);font-weight:600}
 .champ{display:block;font-weight:600;margin:20px 0}
-.champ .seg,.pas,.champ textarea{margin-top:8px}
-.pas{display:grid;grid-template-columns:56px 56px 1fr 56px 56px;border:1px solid var(--encre);border-radius:8px;overflow:hidden;background:#fff}
-.pas button+button{border-left:1px solid var(--trait)}.pas button{min-height:52px;border:0;background:#efece5}.pas output{display:grid;place-items:center;font:500 22px PlexMono,monospace}
+.champ .seg,.champ textarea{margin-top:8px}
+.pas{display:grid;grid-template-columns:48px 88px 48px;flex:none;border:1px solid var(--encre);border-radius:8px;overflow:hidden;background:#fff}
+.pas button+button{border-left:1px solid var(--trait)}.pas button{min-height:46px;border:0;font-size:22px;background:#efece5}.pas output{display:grid;place-items:center;font:500 18px PlexMono,monospace}
 .notes10{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-top:8px}
 .notes10 button{height:46px;border:1px solid var(--trait);border-radius:6px;background:#fff;padding:0}
 .notes10 .on{background:var(--encre);color:#fff}

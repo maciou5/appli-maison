@@ -97,9 +97,36 @@ export function analyser(images) {
 export const ZONE = { min: 30, cible0: 35, cible1: 38, max: 40 };
 export function conseil(pli) {
   const f = Math.round(pli);
-  if (f < 30) return { etat: 'haut', titre: 'Selle sans doute trop haute', action: 'Baisse-la de 5 mm, puis refais un essai.' };
+  if (f < 30) return { etat: 'haut', titre: 'Selle sans doute trop haute', action: 'Baisse-la de 5 mm, puis refais un test.' };
   if (f < 35) return { etat: 'limite', titre: 'Acceptable, encore un peu haute', action: 'Roule comme ça quelques séances avant de baisser encore.' };
   if (f <= 38) return { etat: 'bon', titre: 'Dans la cible', action: 'Ne touche plus à la hauteur.' };
   if (f <= 40) return { etat: 'limite', titre: 'Acceptable, un peu basse', action: 'Ne baisse pas davantage.' };
-  return { etat: 'bas', titre: 'Selle sans doute trop basse', action: 'Remonte-la de 3 mm, puis refais un essai.' };
+  return { etat: 'bas', titre: 'Selle sans doute trop basse', action: 'Remonte-la de 3 mm, puis refais un test.' };
+}
+
+// Vue de dos : pente du haut du cuissard (peau ou maillot clair au-dessus, noir en dessous).
+// px = pixels RGBA d'une zone larg × haut posée sur le bas du dos ; tronc = hauteur épaules-hanches en pixels.
+export function ceinture(px, larg, haut, tronc) {
+  const k = Math.max(4, Math.round(tronc * .03)), pts = [];
+  const gris = (x, y) => { const i = (y * larg + x) * 4; return px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11; };
+  for (let n = 0; n < 32; n++) {
+    const x = Math.round((.05 + .9 * n / 31) * (larg - 1)), c = [];
+    for (let y = 0; y < haut; y++) { let s = 0, q = 0; for (let d = -2; d <= 2; d++) if (x + d >= 0 && x + d < larg) { s += gris(x + d, y); q++; } c.push(s / q); }
+    let m = 30, ym = -1; for (let y = 0; y + k < haut; y++) if (c[y] - c[y + k] > m) { m = c[y] - c[y + k]; ym = y + k / 2; }
+    if (ym >= 0) pts.push([x, ym]);
+  }
+  if (pts.length < 20) return null;
+  const my = mediane(pts.map(p => p[1])); let g = pts.filter(p => Math.abs(p[1] - my) < tronc * .12), a = 0, b = my;
+  for (let t = 0; t < 3; t++) {
+    if (g.length < 16) return null;
+    const mx = g.reduce((s, p) => s + p[0], 0) / g.length, mm = g.reduce((s, p) => s + p[1], 0) / g.length;
+    a = g.reduce((s, p) => s + (p[0] - mx) * (p[1] - mm), 0) / g.reduce((s, p) => s + (p[0] - mx) ** 2, 0); b = mm - a * mx;
+    g = pts.filter(p => Math.abs(p[1] - a * p[0] - b) < Math.max(2, tronc * .02));
+  }
+  return g.length < 16 ? null : { angle: Math.atan(a) * DEG, a, b };
+}
+// angles : pente image par image (null si illisible). La demi-amplitude ne dépend pas d'un téléphone penché.
+export function bascule(angles) {
+  const t = angles.filter(Number.isFinite);
+  return t.length < 30 || t.length < angles.length * .5 ? NaN : (quantile(t, .95) - quantile(t, .05)) / 2;
 }

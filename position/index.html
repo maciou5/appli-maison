@@ -10,40 +10,46 @@
   <header><h1>Position vélo</h1><button id="aideBtn" class="rond" aria-label="Aide">?</button></header>
   <div class="seg" role="group" aria-label="Vélo"><button data-velo="Graxx">Graxx</button><button data-velo="Zwift Ride">Zwift Ride</button></div>
   <section id="bilan"></section>
-  <div class="actions"><button class="btn gros" id="filmer">Filmer un essai</button>
-  <label class="btn clair gros" tabindex="0">Analyser une vidéo<input type="file" id="fichier" accept="video/*" hidden></label></div>
-  <h2 id="titreEssais">Essais</h2><div id="liste"></div>
+  <div class="actions"><button class="btn gros" id="nouveau">Nouveau test</button></div>
+  <h2 id="titreTests">Mes tests</h2><div id="liste"></div>
+</main>
+
+<main id="test" hidden>
+  <header><button class="retour" data-va="accueil" aria-label="Retour">‹</button><h1 id="tTitre"></h1></header>
+  <div id="tCorps"></div>
 </main>
 
 <main id="prep" hidden>
-  <header><button class="retour" data-va="accueil" aria-label="Retour">‹</button><h1>Nouvel essai</h1></header>
+  <header><button class="retour" data-va="test" aria-label="Retour">‹</button><h1>Filmer en direct</h1></header>
   <ol class="consignes">
-    <li><b>Téléphone bien de côté</b>, à hauteur du genou, à 3 ou 4 m. On doit te voir de la tête aux pieds.</li>
-    <li><b>Ne le bouge plus</b> entre deux essais, sinon ils ne se comparent plus.</li>
+    <li><b>Téléphone bien de côté</b>, à hauteur du genou, à 3 ou 4 m. Ou juste derrière toi, pour le bassin. On doit te voir de la tête aux pieds.</li>
+    <li><b>Ne le bouge plus</b> jusqu'au test suivant, sinon les deux tests ne se comparent pas.</li>
     <li><b>Monte et pédale normalement.</b> La voix te dit quand ça commence et donne le résultat.</li>
   </ol>
-  <label class="champ">Hauteur de selle, en mm par rapport à ton repère
-    <span class="pas"><button type="button" data-pas="-5" aria-label="5 mm plus bas">−5</button><button type="button" data-pas="-1" aria-label="1 mm plus bas">−1</button><output id="mm">0 mm</output><button type="button" data-pas="1" aria-label="1 mm plus haut">+1</button><button type="button" data-pas="5" aria-label="5 mm plus haut">+5</button></span></label>
   <div class="champ">Caméra<div class="seg petit"><button data-cam="environment">Arrière (plus nette)</button><button data-cam="user">Avant (tu te vois)</button></div></div>
   <button class="btn gros" id="demarrer">Démarrer</button>
 </main>
 
 <main id="mesure" hidden>
   <div id="scene"><canvas id="vue"></canvas></div>
-  <div id="bandeau"><p id="consigne" aria-live="polite">Préparation…</p><div id="jauge"><i></i></div></div>
+  <div id="bandeau"><p id="lot" class="doux"></p><p id="consigne" aria-live="polite">Préparation…</p><div id="jauge"><i></i></div></div>
   <button id="stop" class="btn clair">Arrêter</button>
   <video id="video" playsinline muted></video>
 </main>
 
 <main id="resultat" hidden>
-  <header><button class="retour" data-va="accueil" aria-label="Retour">‹</button><h1>Résultat</h1></header>
+  <header><button class="retour" data-va="test" aria-label="Retour">‹</button><h1 id="rTitre"></h1></header>
   <div id="res"></div>
 </main>
 
-<dialog id="aide"><h2>Comment lire</h2>
+<input type="file" id="fichier" accept="video/*" multiple hidden>
+<dialog id="aide"><h2>Comment ça marche</h2>
+  <p><b>Un test = un réglage du vélo.</b> Tu changes la selle ou les cales : tu crées un nouveau test. Toutes les vidéos filmées avec ce réglage vont dedans (jambe droite, jambe gauche, derrière).</p>
+  <p><b>Les réglages</b> se comptent à partir de ton réglage de départ, qui vaut 0.</p>
   <p><b>Pli du genou</b> : 0° = jambe tendue. On le mesure quand la pédale est en bas, sur une vingtaine de tours. C'est lui qui dit si la selle est à la bonne hauteur.</p>
   <p><b>Zone verte foncée</b> : 35 à 38°, la cible. <b>Vert clair</b> : 30 à 40°, acceptable.</p>
-  <p><b>Précision</b> : environ 5° sur le chiffre lui-même. La comparaison entre deux essais est plus sûre, à condition de ne pas bouger le téléphone entre les deux. 5 mm de selle changent le pli d'environ 2 à 3°.</p>
+  <p><b>Précision</b> : environ 5° sur le chiffre lui-même. La comparaison entre deux tests est plus sûre, à condition de ne pas bouger le téléphone entre les deux. 5 mm de selle changent le pli d'environ 2 à 3°.</p>
+  <p><b>Bascule du bassin</b> : vue de derrière, de combien le haut du cuissard penche de chaque côté. Moins il y en a, mieux c'est. Il faut voir la ceinture du cuissard.</p>
   <p><b>Corriger les points</b> : si un point n'est pas sur ta gommette, glisse-le dessus. La gommette de la hanche se colle sur la bosse osseuse qui roule quand tu tournes le pied. Le chiffre est recalculé.</p>
   <p><b>Tes images</b> restent sur ce téléphone. Rien n'est envoyé, sauf si tu appuies sur Partager.</p>
   <button class="btn" onclick="this.closest('dialog').close()">Fermer</button></dialog>
