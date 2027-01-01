@@ -1,5 +1,5 @@
 // Écran : réseau d'abord. Gros fichiers de ia/ : gardés sur le téléphone, ils ne changent qu'avec IA.
-const CACHE = 'position-v1', IA = 'position-ia-1';
+const CACHE = 'position-v2', IA = 'position-ia-1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('position-') && n !== CACHE && n !== IA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

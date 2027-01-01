@@ -1,4 +1,4 @@
-import { analyser, conseil, pli } from './calc.js';
+import { analyser, conseil, mediane, pli } from './calc.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -37,14 +37,16 @@ function regle(points, petit) { // l'échelle du pli du genou : l'élément qui 
   ${petit ? '' : [20, 30, 40, 50].map(v => `<text x="${X(v)}" y="50" text-anchor="middle">${v}°</text>`).join('') + '<text x="6" y="65">selle trop haute</text><text x="354" y="65" text-anchor="end">selle trop basse</text>'}
   ${points.map((v, i) => `<circle cx="${X(v)}" cy="${y}" r="${i ? 5 : petit ? 6 : 10}" fill="${i ? '#fff' : '#121418'}" stroke="${i ? '#5d626a' : '#fff'}" stroke-width="2"/>`).reverse().join('')}</svg>`;
 }
-const avis = e => e.fiable ? conseil(e.bas) : { etat: 'limite', titre: 'Mesure peu sûre', action: 'La jambe a été mal vue par moments. Refais un essai avec plus de lumière avant de toucher à la selle.' };
+const avis = e => e.fiable ? conseil(e.bas) : { etat: 'limite', titre: 'Mesure peu sûre', action: e.source === 'caméra' && e.ips < 15 ? 'Le téléphone suit trop lentement en direct. Filme 30 secondes avec l\'appareil photo, puis touche « Analyser une vidéo ».' : 'La jambe a été mal vue par moments. Refais un essai avec plus de lumière avant de toucher à la selle.' };
 const quand = id => new Date(id).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 // Deux essais se comparent sur la lecture automatique, même si l'un a été corrigé à la main.
 function compare(e, p) {
   if (!p) return '';
   if (e.cote !== p.cote) return 'Autre jambe que l\'essai d\'avant : pas de comparaison.';
-  const d = e.auto - p.auto, dm = e.mm - p.mm;
-  const q = Math.abs(d) < 1.5 ? 'pli presque identique' : `genou ${Math.abs(d).toFixed(0)}° ${d > 0 ? 'plus' : 'moins'} plié`;
+  const d = e.auto - p.auto, dm = e.mm - p.mm, a = e.cadre, b = p.cadre;
+  // Cadrage différent : la lecture peut changer de 5° sans que la position ait bougé (vérifié sur les vidéos du 30/12).
+  if (a && b && (Math.abs(a.l / b.l - 1) > .06 || Math.hypot(a.x - b.x, a.y - b.y) > .05 || Math.abs(a.r - b.r) > .05)) return 'Le téléphone a bougé depuis l\'essai d\'avant : ces deux essais ne se comparent pas bien.';
+  const q = Math.abs(d) < 2 ? 'pli presque identique' : `genou ${Math.abs(d).toFixed(0)}° ${d > 0 ? 'plus' : 'moins'} plié`;
   return `Par rapport à l'essai d'avant (${dm ? 'selle ' + mmTxt(dm) : 'même hauteur'}) : ${q}.`;
 }
 async function accueil() {
@@ -90,6 +92,7 @@ function charger() {
     const f = await FilesetResolver.forVisionTasks(new URL('ia', location.href).href);
     // Image par image : le mode « vidéo » lisse les points et les fait traîner derrière la pédale.
     const o = d => ({ baseOptions: { modelAssetPath: 'ia/pose.task', delegate: d }, runningMode: 'IMAGE', numPoses: 1 });
+    if (/calcul=cpu/.test(location.search)) return PoseLandmarker.createFromOptions(f, o('CPU')); // tests sans carte graphique
     try { return await PoseLandmarker.createFromOptions(f, o('GPU')); } catch { return PoseLandmarker.createFromOptions(f, o('CPU')); }
   })().catch(e => { ia = null; throw e; });
 }
@@ -120,7 +123,7 @@ async function lancer(fichier) {
       : fichier ? 'Je n\'arrive pas à lire cette vidéo. Essaie avec un fichier MP4.' : 'La caméra ou la mesure n\'a pas démarré. Ferme les autres applis, puis réessaie.');
   }
   const boucle = (now, meta) => {
-    if (S !== s) return;
+    if (S !== s || s.phase === 'fini') return;
     // vidéo : on règle la vitesse de lecture pour voir environ une image toutes les 45 ms
     if (fichier) { const d = meta.mediaTime * 1000 - (s.avant ?? 0); s.avant = meta.mediaTime * 1000; if (d > 0) v.playbackRate = Math.max(.07, Math.min(1, v.playbackRate * Math.max(.5, Math.min(1.3, 45 / d)))); }
     try { image(s, v, fichier ? meta.mediaTime * 1000 : meta.captureTime ?? now); } catch (e) { console.error(e); return rater('La mesure s\'est arrêtée. Réessaie.'); }
@@ -192,6 +195,7 @@ function trace(g, j, L) {
   for (const q of [j.h, j.k, j.a]) if (q) { g.beginPath(); g.arc(q.x, q.y, e * 2.6, 0, 7); g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = e * .7; g.strokeStyle = '#121418'; g.stroke(); }
 }
 async function finir() {
+  S.phase = 'fini'; // la caméra tourne encore pendant le calcul : ne pas finir deux fois
   const s = S, som = k => s.images.reduce((a, x) => a + (x[k]?.q || 0), 0), jeu = som('gauche') > som('droite') ? 'gauche' : 'droite';
   // Le côté réel se lit au sens du buste : tourné vers la gauche de l'image = jambe gauche devant la caméra.
   const sensBuste = s.images.reduce((a, x) => a + (x[jeu]?.e && x[jeu]?.h ? Math.sign(x[jeu].e.x - x[jeu].h.x) : 0), 0);
@@ -200,9 +204,11 @@ async function finir() {
   const f = x => pli(x.o[jeu].h, x.o[jeu].k, x.o[jeu].a), ph = s.photos.filter(x => x.o[jeu].h && x.o[jeu].k);
   if (!ph.length) return rater('Je n\'ai pas assez bien vu ta jambe. Recommence.');
   const ch = ph.reduce((m, x) => Math.abs(f(x) - r.bas) < Math.abs(f(m) - r.bas) ? x : m), j = ch.o[jeu];
+  const med = g => mediane(s.images.map(i => i[jeu] && g(i)).filter(Number.isFinite));
   const e = {
     id: Date.now(), velo: reg.velo, mm: reg.mm[reg.velo] || 0, cote: sensBuste < 0 ? 'gauche' : 'droite', auto: r.bas, bas: r.bas,
     dispersion: r.dispersion, tours: r.tours, haut: r.haut, cadence: r.cadence, dos: r.dos, coude: r.coude, ips: r.ips, fiable: r.fiable,
+    cadre: { x: med(i => i[jeu].h?.x) / ch.k.width, y: med(i => i[jeu].h?.y) / ch.k.height, l: med(i => i[jeu].k && i[jeu].a && Math.hypot(i[jeu].k.x - i[jeu].a.x, i[jeu].k.y - i[jeu].a.y)) / ch.k.height, r: ch.k.width / ch.k.height },
     points: { h: j.h, k: j.k, a: j.a }, origine: { h: j.h, k: j.k, a: j.a }, image: await ch.k.convertToBlob({ type: 'image/jpeg', quality: .85 }), genou: null, note: '', source: s.fichier ? 'vidéo' : 'caméra'
   };
   if (S !== s) return;
