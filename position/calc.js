@@ -83,12 +83,17 @@ export function analyser(images) {
   const haut = pts.filter(p => ecart(p.ph, 270) <= 20).map(p => p.f);
   const avecBras = pts.filter(p => p.e && p.c && p.p);
   const avecDos = pts.filter(p => p.e);
+  // pied : pente talon -> pointe quand la pédale est en bas (positif = pointe vers le bas), et angle tibia-pied
+  const avecPied = pts.filter(p => p.tl && p.or && Math.abs(u(p)) <= 20);
+  const pente = p => Math.atan2(p.or.y - p.tl.y, Math.abs(p.or.x - p.tl.x)) * DEG;
+  const coin = p => 180 - pli(p.k, p.a, { x: p.a.x + p.or.x - p.tl.x, y: p.a.y + p.or.y - p.tl.y });
   const typique = images_bas.reduce((m, p) => Math.abs(p.f - moy) < Math.abs(m.f - moy) ? p : m);
   return {
     ok: true, bas: moy, dispersion: sd, tours: bons.length, toursVus: bas.length,
     haut: mediane(haut), cadence: duree > 0 ? tours / duree : NaN,
     dos: mediane(avecDos.map(p => Math.atan2(p.h.y - p.e.y, Math.abs(p.e.x - p.h.x)) * DEG)),
     coude: avecBras.length > 10 ? mediane(avecBras.map(p => pli(p.e, p.c, p.p))) : NaN,
+    pied: avecPied.length > 10 ? mediane(avecPied.map(pente)) : NaN, cheville: avecPied.length > 10 ? mediane(avecPied.map(coin)) : NaN,
     image: typique.n, ips: im.length / (duree * 60), fiable: bons.length >= 8 && sd <= 4 && bons.length / bas.length >= .7
   };
 }

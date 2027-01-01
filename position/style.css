@@ -62,3 +62,9 @@ table{width:100%;border-collapse:collapse;margin:14px 0}td{border-top:1px solid 
 #jauge{height:10px;border-radius:5px;background:var(--trait);overflow:hidden}#jauge i{display:block;height:100%;width:0;background:var(--accent)}
 #stop{margin:0 18px calc(18px + env(safe-area-inset-bottom))}
 dialog{border:0;border-radius:14px;max-width:520px;width:calc(100% - 32px);padding:20px;color:inherit;background:#fff}dialog h2{margin-top:0}dialog::backdrop{background:#12141866}
+.fort text,.zone,.toi,.ideal{font-weight:600}.fort text{fill:var(--encre)}svg text.toi{font-size:17px;fill:var(--encre)}svg text.ideal{font-size:14px;fill:#b3202a}svg text.zone{font-size:16px;fill:var(--encre)}svg text.excl{font-weight:600;font-size:15px;fill:var(--encre)}
+svg.jambe{display:block;width:100%;margin:14px 0 6px}
+#photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#photos img{width:96px;height:96px;object-fit:cover;border-radius:6px}#photos img.grande{width:100%;height:auto}
+details{margin:12px 0}summary{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.lien{min-height:44px;border:0;background:none;padding:0 12px 0 0;text-decoration:underline;text-underline-offset:4px;font-weight:400}
+#film{display:block;width:100%;border-radius:10px;margin:16px 0 10px;background:#e9e6df}#ecarter{margin-top:10px}
