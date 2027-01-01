@@ -94,19 +94,35 @@ export function analyser(images) {
     dos: mediane(avecDos.map(p => Math.atan2(p.h.y - p.e.y, Math.abs(p.e.x - p.h.x)) * DEG)),
     coude: avecBras.length > 10 ? mediane(avecBras.map(p => pli(p.e, p.c, p.p))) : NaN,
     pied: avecPied.length > 10 ? mediane(avecPied.map(pente)) : NaN, cheville: avecPied.length > 10 ? mediane(avecPied.map(coin)) : NaN,
+    chevilleHaut: mediane(pts.filter(p => p.tl && p.or && ecart(p.ph, 270) <= 20).map(coin)),
+    cuisse: mediane(pres.filter(p => Math.abs(u(p)) <= 20).map(p => Math.atan2(Math.abs(p.k.x - p.h.x), p.k.y - p.h.y) * DEG)),
+    hanche: mediane(pts.filter(p => p.e && ecart(p.ph, 270) <= 20).map(p => 180 - pli(p.e, p.h, p.k))),
     image: typique.n, ips: im.length / (duree * 60), fiable: bons.length >= 8 && sd <= 4 && bons.length / bas.length >= .7
   };
 }
 
-// Repères du rapport du 01/12/2026, en vidéo et en pédalant.
-export const ZONE = { min: 30, cible0: 35, cible1: 38, max: 40 };
+// Repères : revue du 01/01/2027. Pli lu en pédalant doucement, pédale tout en bas : 33 à 43° ; pour un genou
+// sensible à l'avant, viser le bas de la plage (33 à 38°) et ne pas dépasser 40°.
+export const ZONE = { min: 28, cible0: 33, cible1: 38, max: 40 };
 export function conseil(pli) {
   const f = Math.round(pli);
-  if (f < 30) return { etat: 'haut', titre: 'Selle sans doute trop haute', action: 'Baisse-la de 5 mm, puis refais un test.' };
-  if (f < 35) return { etat: 'limite', titre: 'Acceptable, encore un peu haute', action: 'Roule comme ça quelques séances avant de baisser encore.' };
-  if (f <= 38) return { etat: 'bon', titre: 'Dans la cible', action: 'Ne touche plus à la hauteur.' };
-  if (f <= 40) return { etat: 'limite', titre: 'Acceptable, un peu basse', action: 'Ne baisse pas davantage.' };
-  return { etat: 'bas', titre: 'Selle sans doute trop basse', action: 'Remonte-la de 3 mm, puis refais un test.' };
+  if (f < 28) return { etat: 'haut', titre: 'Selle sans doute trop haute', action: 'Vérifie d\'abord la mesure, debout jambe tendue, avant de baisser.' };
+  if (f < 33) return { etat: 'limite', titre: 'Encore un peu haute', action: 'Baisse de 5 mm, puis refilme.' };
+  if (f <= 38) return { etat: 'bon', titre: 'Dans la cible', action: 'Garde cette hauteur et essaie-la plusieurs séances.' };
+  if (f <= 40) return { etat: 'limite', titre: 'Un peu basse', action: 'Ne baisse pas davantage.' };
+  return { etat: 'bas', titre: 'Selle sans doute trop basse', action: 'Remonte de 5 mm, puis refilme.' };
+}
+// Conseil pour un test : tient compte de la lecture debout et du mètre.
+// trop : hauteur de selle moins 0,885 x entrejambe, en cm (repère grossier).
+export const SELLE = .885;
+export const DEBOUT = 10; // angle lu d'ordinaire sur une jambe droite, debout
+export function conseilTest(pli, debout, trop) {
+  const c = conseil(pli), e = Number.isFinite(debout) ? DEBOUT - debout : 0;
+  if (e >= 6) return { etat: 'limite', titre: 'Mesure à vérifier', action: `Debout, jambe tendue, l'appli lit ${Math.round(debout)}° au lieu d'environ ${DEBOUT}°. Ton vrai pli est plutôt vers ${Math.round(pli + e)}°. Vérifie les gommettes avant de toucher à la selle.` };
+  if (Math.round(pli) >= 28) return c;
+  if (!Number.isFinite(debout)) return { ...c, action: 'Avant de baisser, vérifie la mesure : filme-toi debout, jambe tendue.' };
+  if (!Number.isFinite(trop)) return { ...c, action: 'Avant de baisser, mesure ton entrejambe et ta hauteur de selle.' };
+  return trop > 1.5 ? { ...c, action: 'Baisse de 10 mm, puis refilme. Si une douleur monte de 2 points, reviens en arrière.' } : { etat: 'limite', titre: 'Les mesures se contredisent', action: 'La vidéo dit trop haute, le mètre dit que non. Ne baisse pas : vérifie les gommettes.' };
 }
 
 // Vue de dos : pente du haut du cuissard (peau ou maillot clair au-dessus, noir en dessous).

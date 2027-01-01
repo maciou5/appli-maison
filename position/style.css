@@ -68,3 +68,9 @@ svg.jambe{display:block;width:100%;margin:14px 0 6px}
 details{margin:12px 0}summary{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .lien{min-height:44px;border:0;background:none;padding:0 12px 0 0;text-decoration:underline;text-underline-offset:4px;font-weight:400}
 #film{display:block;width:100%;border-radius:10px;margin:16px 0 10px;background:#e9e6df}#ecarter{margin-top:10px}
+.controles{list-style:none;padding:0;margin:6px 0}.controles li{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;border-top:1px solid var(--trait);padding:8px 0 8px 30px;position:relative}.controles li::before{position:absolute;left:2px;top:8px;font-weight:600}.controles .ok::before{content:'✓';color:var(--vert)}.controles .non::before{content:'!';color:var(--rouge)}.controles .afaire::before{content:'○';color:var(--gris)}
+.essai.guide{grid-template-columns:72px 1fr}.essai.guide img{object-fit:contain;background:#fff;border:1px solid var(--trait)}
+.schema{display:block;width:100%;background:#fff;border:1px solid var(--trait);border-radius:10px;margin:12px 0}
+.note{border:1px solid var(--trait);border-radius:8px;padding:10px 12px;background:#fff;color:var(--encre)}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.photos img{width:96px;height:96px;object-fit:cover;border-radius:6px}.photos img.grande{width:100%;height:auto}
+.jambes{list-style:none;padding:0;margin:6px 0}

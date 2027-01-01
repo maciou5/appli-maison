@@ -1,4 +1,4 @@
-import { analyser, pli, conseil } from '../calc.js';
+import { analyser, pli, conseil, conseilTest } from '../calc.js';
 import assert from 'node:assert';
 // Jambe artificielle : pédalier, hanche fixe, cuisse et tibia de 47 cm, cheville sur un cercle.
 function film({ haut, tpm = 85, ips = 25, s = 20, bruit = 0, sens = 1, sautes = 0, r = 17.5 }) {
@@ -27,4 +27,6 @@ for (const haut of [72, 71, 70, 69]) for (const o of [{}, { bruit: 12 }, { sens:
 assert(!analyser([]).ok); assert(!analyser(film({ haut: 70, tpm: 0, bruit: 4 })).ok);
 assert.equal(Math.round(pli({ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 })), 90);
 assert.equal(conseil(25).etat, 'haut'); assert.equal(conseil(36).etat, 'bon'); assert.equal(conseil(42).etat, 'bas');
+assert.match(conseilTest(20, NaN, NaN).action, /debout/); assert.match(conseilTest(20, 9, NaN).action, /entrejambe/); assert.match(conseilTest(20, 9, 2.5).action, /10 mm/);
+assert.match(conseilTest(20, 9, .3).action, /Ne baisse pas/); assert.match(conseilTest(24, 0, 2.5).action, /vers 34°/); assert.equal(conseilTest(35, 9, .3).etat, 'bon');
 console.log('OK');

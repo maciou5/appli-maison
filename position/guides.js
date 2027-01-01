@@ -1,0 +1,43 @@
+// Guides pas à pas et mesures au mètre. Schémas : schemas/<schema>.svg
+export const MESURES = {
+  entrejambe: { nom: 'Entrejambe', corps: true, min: 70, max: 105 },
+  selle: { nom: 'Hauteur de selle', min: 60, max: 95 },
+  recul: { nom: 'Recul de selle', min: -10, max: 20 },
+  distance: { nom: 'Bec de selle au cintre', min: 35, max: 75 },
+  chute: { nom: 'Selle plus haute que le cintre de', min: -15, max: 20 }
+};
+export const GUIDES = [
+  { id: 'entrejambe', titre: '1. Entrejambe', schema: 'entrejambe', mesures: ['entrejambe'], alt: 'Du sol au bord du haut du livre, dos au mur',
+    pourquoi: 'Sert à vérifier la hauteur de selle sans passer par la vidéo.', materiel: 'un livre rigide, un mur, un crayon, un mètre.',
+    etapes: ['Pieds nus, en cuissard, talons, fesses et dos au mur, pieds écartés de 10 à 15 cm.', 'Glisse le livre entre tes jambes, la tranche contre le mur.', 'Remonte-le fermement, comme assis sur la selle.', 'Trait de crayon sur le mur, au ras du haut du livre.', 'Mesure du sol au trait. Fais-le 3 fois et garde la moyenne.'],
+    voir: 'les 3 mesures se tiennent à moins de 5 mm.', erreur: 'livre penché ou pas assez remonté, le chiffre est trop petit.' },
+  { id: 'hauteur-selle', titre: '2. Hauteur de selle', schema: 'hauteur-selle', mesures: ['selle'], alt: 'Du centre de l\'axe du pédalier au dessus de la selle, le long du tube de selle',
+    pourquoi: 'À comparer à ton entrejambe. Note-la avec le réglage du dernier test.', materiel: 'un mètre et un bout de scotch. Vélo droit, personne dessus.',
+    etapes: ['Repère A : le centre de l\'axe du pédalier.', 'Repère B : le dessus de la selle, dans la ligne du tube. Mets un scotch pour reprendre toujours ce point.', 'Tends le mètre de A à B, bien droit, et lis le chiffre.'],
+    photo: 'Photo du mètre en place, chiffre lisible.', erreur: 'mesurer depuis le sol ou depuis la pédale.' },
+  { id: 'gommettes', titre: '3. Gommettes', schema: 'gommettes', court: 'hanche, genou, cheville, chaussure', alt: 'Cinq gommettes : hanche, genou, cheville, petit orteil, talon',
+    pourquoi: 'Elles permettent de corriger les points si l\'appli vise à côté. 1 cm d\'écart au genou change l\'angle d\'environ 2,4°.', materiel: '8 gommettes de couleur vive.',
+    etapes: ['Hanche : main sur le côté de la cuisse, tourne le pied. L\'os qui roule, c\'est là.', 'Genou : la bosse osseuse du côté extérieur, pas la rotule.', 'Cheville : la bosse du côté extérieur.', 'Chaussure droite : base du petit orteil, puis arrière du talon.', 'Jambe gauche : hanche, genou et cheville seulement.'],
+    voir: 'elles restent en place quand tu plies la jambe.', erreur: 'coller la hanche trop haut, sur le bassin.' },
+  { id: 'debout', titre: '4. Vidéo debout', schema: 'debout', court: 'pour savoir si l\'appli lit juste', alt: 'Téléphone à 4 mètres, toi de profil devant le vélo, jambe droite tendue',
+    pourquoi: 'Une jambe droite se lit à environ 10°, pas 0°. On saura de combien la lecture se trompe.', materiel: 'le téléphone sur pied.',
+    etapes: ['Téléphone à 4 m (3 m minimum), à hauteur du genou, couché en largeur.', 'Debout juste devant le vélo, dans le même sens que lui, côté droit vers le téléphone.', 'Jambe droite bien tendue, poids sur les deux pieds.', 'Filme 5 secondes sans bouger, puis ajoute la vidéo au test.'],
+    voir: 'la tête, les pieds et les gommettes sont dans l\'image.', erreur: 'être tourné de trois quarts.' },
+  { id: 'video-cote', titre: '5. Vidéos de côté', schema: 'video-cote', court: 'droite, droite encore, puis gauche', alt: 'Téléphone à 4 mètres face au pédalier, à hauteur du genou',
+    pourquoi: 'C\'est la mesure principale. La refaire sans rien changer donne ta marge d\'erreur.', materiel: 'le téléphone sur pied, du scotch au sol, de la lumière.',
+    etapes: ['Téléphone à la même place que pour la vidéo debout. Zoom ×1 même à 4 m, 60 images par seconde. Marque sa place au scotch.', 'Échauffe-toi 10 minutes, puis roule 2 minutes à 165 W et 90 tr/min.', 'Vidéo A : 30 secondes, côté droit.', 'Descends, remonte, ne change rien. Vidéo B : encore 30 secondes.', 'Passe le téléphone de l\'autre côté, même distance, même hauteur. Vidéo C : 30 secondes, côté gauche.'],
+    voir: 'la tête, les mains et les deux pieds restent dans l\'image.', erreur: 'bouger le téléphone entre A et B, ou forcer le talon vers le bas.' },
+  { id: 'video-dos', titre: 'Vidéo de derrière', schema: 'video-dos', court: 'après un changement de réglage', alt: 'Téléphone à 3 mètres derrière, dans la ligne du vélo',
+    pourquoi: 'Montre si le bassin bascule. À refaire seulement après un changement de réglage.',
+    etapes: ['Téléphone à 3 m derrière, dans la ligne du vélo, debout, à hauteur de selle (1 m).', 'Filme 30 secondes.'], voir: 'la ceinture du cuissard, la tige de selle et les deux pieds sont visibles.' },
+  { id: 'recul', titre: 'Recul et cintre', schema: 'recul-et-cintre', mesures: ['recul', 'distance', 'chute'], alt: 'Recul au fil à plomb, distance du bec de selle au cintre, différence de hauteur',
+    pourquoi: 'Pour retrouver ton réglage. À faire avant de bouger la selle ou le cintre.', materiel: 'un mètre, un fil avec un poids.',
+    etapes: ['Vérifie que les axes des deux roues sont à la même hauteur du sol.', 'Recul : fil pendu au bec de la selle. Mesure à l\'horizontale, du fil au centre du pédalier.', 'Distance : du bec de la selle au centre du cintre.', 'Hauteur : sol au dessus de la selle, moins sol au dessus du cintre.'] },
+  { id: 'inclinaison', titre: 'Inclinaison de selle', schema: 'inclinaison-selle', court: 'utile si tu glisses vers l\'avant', alt: 'Règle posée de l\'arrière au bec, niveau par-dessus',
+    pourquoi: 'Utile si tu glisses vers l\'avant.', materiel: 'une règle longue et un niveau.',
+    etapes: ['Pose la règle sur la selle, de l\'arrière au bec, et le niveau dessus.', 'Prends une photo de côté et ajoute-la aux réglages du test.'] },
+  { id: 'cale', titre: 'Déplacer les cales', schema: 'cale', court: 'seulement si la mesure le confirme', alt: 'Semelle vue de dessous, cale avancée de 5 mm vers la pointe',
+    pourquoi: 'Seulement si la vérification confirme un genou trop peu plié, et à la place d\'un changement de selle. Jamais les deux.', materiel: 'clé Allen de 4 mm, clé dynamométrique, feutre fin.',
+    etapes: ['Trace au feutre le tour de la cale, sous chaque chaussure. Prends une photo.', 'Desserre les 2 vis sans les enlever.', 'Fais glisser la cale de 5 mm vers la pointe, sans la tourner.', 'Serre en alternance, à 5-6 N·m. Même chose à l\'autre pied.', 'Clipse et déclipse 5 fois à l\'arrêt, puis refilme sans toucher à la selle.'],
+    erreur: 'continuer si le mollet, le tendon d\'Achille ou le genou gêne davantage. Reviens au trait.' }
+];

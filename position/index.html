@@ -10,15 +10,25 @@
   <header><h1>Position vélo</h1><button id="aideBtn" class="rond" aria-label="Aide">?</button></header>
   <div class="seg" role="group" aria-label="Vélo"><button data-velo="Graxx">Graxx</button><button data-velo="Zwift Ride">Zwift Ride</button></div>
   <section id="bilan"></section>
-  <div class="actions"><button class="btn gros" id="nouveau">Nouveau test</button></div>
+  <div id="fichierBloc"><div class="actions"><button class="btn clair gros" id="charger">Charger le fichier de Claude</button></div><p class="doux" id="msgFichier" role="status">Dans ton Drive, dossier « Test position ». Les réglages, photos et mesures arrivent déjà remplis.</p></div>
+  <div class="actions"><button class="btn gros" id="nouveau">Nouveau test</button><button class="btn clair gros" id="guidesBtn">Guides et mesures</button></div>
   <h2 id="titreTests">Mes tests</h2><div id="liste"></div>
-  <div class="actions"><button class="btn clair gros" id="charger">Charger le fichier de Claude</button></div><p class="doux" id="msgFichier" role="status">Dans ton Drive, dossier « Test position ». Les réglages, photos et mesures arrivent déjà remplis.</p>
   <p><button class="lien" id="sauver">Sauvegarder mes tests</button> <button class="lien" id="masques" hidden>Réafficher les tests masqués</button></p>
 </main>
 
 <main id="test" hidden>
   <header><button class="retour" data-va="accueil" aria-label="Retour">‹</button><h1 id="tTitre"></h1></header>
   <div id="tCorps"></div>
+</main>
+
+<main id="guides" hidden>
+  <header><button class="retour" data-va="accueil" aria-label="Retour">‹</button><h1>Guides et mesures</h1></header>
+  <p>Dans cet ordre la première fois. Ensuite, seules les vidéos sont à refaire.</p><div id="gListe"></div>
+</main>
+
+<main id="guide" hidden>
+  <header><button class="retour" data-va="guides" aria-label="Retour">‹</button><h1 id="gTitre"></h1></header>
+  <div id="gCorps"></div>
 </main>
 
 <main id="prep" hidden>
@@ -49,10 +59,10 @@
   <p><b>Un test = un réglage du vélo.</b> Tu changes la selle ou les cales : tu crées un nouveau test. Toutes les vidéos filmées avec ce réglage vont dedans (jambe droite, jambe gauche, derrière).</p>
   <p><b>Les réglages</b> se comptent à partir de ton réglage de départ. Tu prends des photos, Claude les lit et prépare un fichier que tu charges depuis l'accueil.</p>
   <p><b>Pli du genou</b> : 0° = jambe tendue. On le mesure quand la pédale est en bas, sur une vingtaine de tours. C'est lui qui dit si la selle est à la bonne hauteur.</p>
-  <p><b>Trait rouge</b> : l'idéal, 35 à 38°. <b>Vert</b> : 30 à 40°, acceptable. <b>Jaune</b> : selle trop haute à gauche, trop basse à droite.</p>
+  <p><b>Trait rouge</b> : l'idéal, 33 à 38°, pédale en bas, en pédalant doucement. <b>Vert clair</b> : 28 à 40°, proche. <b>Jaune</b> : selle trop haute à gauche, trop basse à droite.</p>
   <p><b>Le dessin de la jambe</b> : en noir ta jambe, en pointillé rouge la jambe idéale. Un rond jaune « ! » montre une zone que la hauteur de selle peut faire souffrir, un rond vert une zone qu'elle ne charge pas. C'est un repère de réglage, pas un avis médical : la douleur peut venir d'autre chose.</p>
-  <p><b>Précision</b> : environ 5° sur le chiffre lui-même. La comparaison entre deux tests est plus sûre, à condition de ne pas bouger le téléphone entre les deux. 5 mm de selle changent le pli de 1 à 3°, selon ce que fait la cheville.</p>
-  <p><b>Bascule du bassin</b> : vue de derrière, de combien le haut du cuissard penche de chaque côté. Moins il y en a, mieux c'est. Il faut voir la ceinture du cuissard.</p>
+  <p><b>Précision</b> : environ 5° sur le chiffre lui-même. La comparaison entre deux tests est plus sûre, à condition de ne pas bouger le téléphone entre les deux. 10 mm de selle changent le pli de 2 à 3° seulement : la cheville absorbe le reste. Filme deux fois le même réglage pour connaître ta marge.</p>
+  <p><b>Bascule du bassin</b> : vue de derrière, de combien le haut du cuissard penche de chaque côté. 1 à 3° de chaque côté, c'est courant. Il faut voir la ceinture du cuissard.</p>
   <p><b>Pointe du pied</b> : inclinaison du pied quand la pédale est en bas, à environ 4° près. Si tu pointes moins après avoir baissé la selle, la cheville a pris une partie de la baisse et le genou plie moins que prévu.</p>
   <p><b>En direct</b>, la vidéo est gardée dans l'appli avec la mesure. Tu peux l'enregistrer sur le téléphone ou la partager.</p>
   <p><b>Corriger les points</b> : si un point n'est pas sur ta gommette, glisse-le dessus. La gommette de la hanche se colle sur la bosse osseuse qui roule quand tu tournes le pied. Le chiffre est recalculé.</p>
