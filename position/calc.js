@@ -1,0 +1,105 @@
+// Calculs d'angles et de tours de pédale. Aucune dépendance : testé à part (test/calc.test.mjs).
+const DEG = 180 / Math.PI;
+
+export function pli(h, k, a) { // pli du genou : 0 = jambe tendue
+  const v1 = [k.x - h.x, k.y - h.y], v2 = [a.x - k.x, a.y - k.y];
+  const c = (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2) || 1);
+  return Math.acos(Math.max(-1, Math.min(1, c))) * DEG;
+}
+export function mediane(t) {
+  if (!t.length) return NaN;
+  const s = [...t].sort((a, b) => a - b), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+const quantile = (t, q) => { const s = [...t].sort((a, b) => a - b); return s[Math.round((s.length - 1) * q)]; };
+const ecart = (a, b) => { let d = (a - b) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return Math.abs(d); };
+
+function parabole(x, y) { // moindres carrés y = c0 + c1 x + c2 x²
+  const S = [0, 0, 0, 0, 0], T = [0, 0, 0];
+  x.forEach((v, i) => { for (let j = 0; j < 5; j++) S[j] += v ** j; for (let j = 0; j < 3; j++) T[j] += y[i] * v ** j; });
+  const M = [[S[0], S[1], S[2], T[0]], [S[1], S[2], S[3], T[1]], [S[2], S[3], S[4], T[2]]];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(M[i][i]) < 1e-9) return [mediane(y), 0, 0];
+    for (let r = 0; r < 3; r++) if (r !== i) { const q = M[r][i] / M[i][i]; for (let c = i; c < 4; c++) M[r][c] -= q * M[i][c]; }
+  }
+  return [0, 1, 2].map(i => M[i][3] / M[i][i]);
+}
+
+// images : [{t (ms), h, k, a, e, c, p}] points en pixels (hanche, genou, cheville, épaule, coude, poignet)
+// Le tour de pédale est lu sur la cheville : on cale une ellipse sur sa trajectoire, puis on lit la phase.
+export function analyser(images) {
+  const im = images.filter(i => i.h && i.k && i.a);
+  if (im.length < 20) return { ok: false, raison: 'Trop peu d\'images où la jambe est visible.' };
+  const xs = im.map(i => i.a.x), ys = im.map(i => i.a.y);
+  const x0 = quantile(xs, .03), x1 = quantile(xs, .97), y0 = quantile(ys, .03), y1 = quantile(ys, .97);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+  const jambe = mediane(im.map(i => Math.hypot(i.k.x - i.a.x, i.k.y - i.a.y)));
+  if (ry < jambe * .15 || rx < jambe * .1) return { ok: false, raison: 'Je ne vois pas de pédalage.' };
+  // phase : 90 = pied en bas, 270 = pied en haut (axe y vers le bas)
+  let cumul = 0, prec = null;
+  const pts = im.map(i => {
+    const ph = Math.atan2((i.a.y - cy) / ry, (i.a.x - cx) / rx) * DEG;
+    if (prec !== null) { let d = ph - prec; if (d > 180) d -= 360; if (d < -180) d += 360; cumul += d; }
+    prec = ph;
+    return { ...i, ph, cumul, f: pli(i.h, i.k, i.a) };
+  });
+  const sens = Math.sign(cumul) || 1;
+  const tours = Math.abs(cumul) / 360;
+  const duree = (im[im.length - 1].t - im[0].t) / 60000;
+  if (im.length / Math.max(1, tours) < 6) return { ok: false, lent: true, raison: 'Le téléphone est trop lent pour mesurer en direct. Filme avec l\'appareil photo, puis touche « Analyser une vidéo ».' };
+  // Regrouper par tour : on coupe quand le pied passe en haut, pour que le bas reste d'un seul tenant.
+  const depart = pts[0].ph + 90; // distance au point haut (270 = -90)
+  const groupes = new Map();
+  for (const p of pts) {
+    const n = Math.floor((sens * (p.cumul + depart)) / 360);
+    if (!groupes.has(n)) groupes.set(n, []);
+    groupes.get(n).push(p);
+  }
+  // Autour du point bas, l'angle suit une petite courbe : on l'ajuste sur tous les tours, puis on
+  // ramène chaque image à la valeur exactement en bas (sinon la moyenne surestime le pli).
+  const u = p => { let d = p.ph - 90; if (d > 180) d -= 360; if (d < -180) d += 360; return sens * d; };
+  const pres = pts.filter(p => Math.abs(u(p)) <= 35);
+  let garde = pres, co = [0, 0, 0];
+  for (let i = 0; i < 3 && garde.length > 6; i++) {
+    co = parabole(garde.map(u), garde.map(p => p.f));
+    const res = p => Math.abs(p.f - co[0] - co[1] * u(p) - co[2] * u(p) ** 2);
+    const lim = Math.max(4, 3 * mediane(pres.map(res)));
+    garde = pres.filter(p => res(p) <= lim);
+  }
+  const bas = [], images_bas = [];
+  for (const g of groupes.values()) {
+    const b = g.filter(p => Math.abs(u(p)) <= 25);
+    if (!b.length) continue;
+    bas.push(mediane(b.map(p => p.f - co[1] * u(p) - co[2] * u(p) ** 2)));
+    images_bas.push(b.reduce((m, p) => Math.abs(u(p)) < Math.abs(u(m)) ? p : m));
+  }
+  if (bas.length < 5) return { ok: false, raison: 'Moins de 5 tours de pédale mesurés.' };
+  const med = mediane(bas);
+  // on écarte les tours où la détection a décroché
+  const mad = mediane(bas.map(v => Math.abs(v - med))) || .5;
+  const bons = bas.filter(v => Math.abs(v - med) <= Math.max(4, 4 * mad));
+  const moy = bons.reduce((s, v) => s + v, 0) / bons.length;
+  const sd = Math.sqrt(bons.reduce((s, v) => s + (v - moy) ** 2, 0) / Math.max(1, bons.length - 1));
+  const haut = pts.filter(p => ecart(p.ph, 270) <= 20).map(p => p.f);
+  const avecBras = pts.filter(p => p.e && p.c && p.p);
+  const avecDos = pts.filter(p => p.e);
+  const typique = images_bas.reduce((m, p) => Math.abs(p.f - moy) < Math.abs(m.f - moy) ? p : m);
+  return {
+    ok: true, bas: moy, dispersion: sd, tours: bons.length, toursVus: bas.length,
+    haut: mediane(haut), cadence: duree > 0 ? tours / duree : NaN,
+    dos: mediane(avecDos.map(p => Math.atan2(p.h.y - p.e.y, Math.abs(p.e.x - p.h.x)) * DEG)),
+    coude: avecBras.length > 10 ? mediane(avecBras.map(p => pli(p.e, p.c, p.p))) : NaN,
+    image: typique.n, ips: im.length / (duree * 60), fiable: bons.length >= 8 && sd <= 4 && bons.length / bas.length >= .7
+  };
+}
+
+// Repères du rapport du 01/12/2026, en vidéo et en pédalant.
+export const ZONE = { min: 30, cible0: 35, cible1: 38, max: 40 };
+export function conseil(pli) {
+  const f = Math.round(pli);
+  if (f < 30) return { etat: 'haut', titre: 'Selle sans doute trop haute', action: 'Baisse-la de 5 mm, puis refais un essai.' };
+  if (f < 35) return { etat: 'limite', titre: 'Acceptable, encore un peu haute', action: 'Roule comme ça quelques séances avant de baisser encore.' };
+  if (f <= 38) return { etat: 'bon', titre: 'Dans la cible', action: 'Ne touche plus à la hauteur.' };
+  if (f <= 40) return { etat: 'limite', titre: 'Acceptable, un peu basse', action: 'Ne baisse pas davantage.' };
+  return { etat: 'bas', titre: 'Selle sans doute trop basse', action: 'Remonte-la de 3 mm, puis refais un essai.' };
+}
