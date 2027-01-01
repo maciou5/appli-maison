@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=10';
-import { GUIDES, MESURES } from './guides.js?v=10';
+import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=11';
+import { GUIDES, MESURES } from './guides.js?v=11';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -250,11 +250,14 @@ async function sauvegarde() {
   for (const e of await lire('essais')) o.essais.push({ ...e, film: null, image: await enTexte(e.image) });
   return new File([JSON.stringify(o)], `position-velo_${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
 }
-async function charge(f) {
-  const o = JSON.parse(await f.text()); if (o.position !== 1 || !Array.isArray(o.tests) || !Array.isArray(o.essais)) throw Error('format');
+async function charge(o) {
+  if (o.position !== 1 || !Array.isArray(o.tests) || !Array.isArray(o.essais)) throw Error('format');
   const T = [], E = [], F = []; for (const m of o.fiche || []) F.push({ ...m, photos: await Promise.all((m.photos || []).map(enImage)) }); // tout lire avant d'écrire : un fichier abîmé ne change rien
   const la = new Map((await lire('tests')).map(t => [t.id, t])), le = new Map((await lire('essais')).map(e => [e.id, e]));
-  for (const t of o.tests) { const a = la.get(t.id); T.push({ ...t, photos: await Promise.all(t.photos.map(enImage)), genou: a?.genou ?? t.genou ?? null, hanche: a?.hanche ?? t.hanche ?? null, lendemain: a?.lendemain ?? t.lendemain ?? null, note: a?.note || t.note || '', masque: a?.masque }); }
+  // Un test créé sur le téléphone, puis rempli par Claude : même numéro, même jour = le même test.
+  const num = await testsDe(o.tests[0]?.velo), vrai = new Map(); for (const t of o.tests) { const x = !la.has(t.id) && num.some(x => x.num != null) && num.find(x => x.num == null && x.n === t.num && (x.videos.length || x.photos?.length) && memeJour(x.id, t.id)); if (x) { vrai.set(t.id, x.id); t.id = x.id; } }
+  for (const e of o.essais) e.test = vrai.get(e.test) ?? e.test;
+  for (const t of o.tests) { const a = la.get(t.id), miennes = a?.photos?.slice(a.parClaude ?? (a.num != null ? t.photos.length : 0)) || []; T.push({ ...t, parClaude: t.photos.length, photos: [...await Promise.all(t.photos.map(enImage)), ...miennes], genou: a?.genou ?? t.genou ?? null, hanche: a?.hanche ?? t.hanche ?? null, lendemain: a?.lendemain ?? t.lendemain ?? null, note: a?.note || t.note || '', masque: a?.masque }); }
   for (const e of o.essais) if (!le.has(e.id)) E.push({ ...e, image: await enImage(e.image) }); // une vidéo déjà là garde tes corrections
   for (const t of T) await ecrireTest(t); for (const e of E) await ecrire(e); const lf = new Map((await lire('fiche')).map(m => [m.id, m])); for (const m of F) if (!(lf.get(m.id)?.date > m.date)) await ecrireMesure(m); // ta mesure plus récente gagne
   reg.velo = T.at(-1)?.velo || reg.velo; garder(); return T.length;
@@ -262,7 +265,7 @@ async function charge(f) {
 $('#charger').onclick = () => $('#fichierClaude').click();
 $('#fichierClaude').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const m = $('#msgFichier');
-  try { const n = await charge(f); await accueil(); m.textContent = `${n} test${n > 1 ? 's' : ''} chargé${n > 1 ? 's' : ''}.`; } catch (e) { console.error(e); m.textContent = 'Ce fichier n\'est pas le bon. Choisis « Pour l\'appli Position vélo.json » dans ton Drive.'; }
+  try { const n = await charge(JSON.parse(await f.text())); await accueil(); m.textContent = `${n} test${n > 1 ? 's' : ''} chargé${n > 1 ? 's' : ''}.`; } catch (e) { console.error(e); m.textContent = 'Ce fichier n\'est pas le bon. Choisis « Pour l\'appli Position vélo.json » dans ton Drive.'; }
 };
 $('#sauver').onclick = async () => { const f = await sauvegarde(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); $('#msgFichier').textContent = 'Sauvegarde enregistrée dans Téléchargements.'; };
 $('#masques').onclick = async () => { for (const t of await lire('tests')) if (t.masque && t.velo === reg.velo) { t.masque = false; await ecrireTest(t); } accueil(); };
@@ -583,9 +586,33 @@ async function mesuresDuLien() {
   }
   if (!n) return -1; reg.velo = velo; garder(); return n;
 }
+// Mise à jour automatique : Claude dépose tout dans un script privé, l'appli va le chercher à l'ouverture.
+const SCRIPT = '', IMAGES = 'images-position';
+async function appel(fn, d = {}) {
+  const r = await (await fetch(SCRIPT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: localStorage['position.cle'], fn, ...d }), redirect: 'follow' })).json();
+  if (r.erreur) throw Error(r.erreur); return r;
+}
+async function miseAJour() {
+  const c = /^#k=([0-9a-f]{64})$/.exec(location.hash); if (c) { localStorage['position.cle'] = c[1]; localStorage.removeItem('position.recu'); history.replaceState(history.state, '', location.pathname); }
+  if (!SCRIPT || !localStorage['position.cle']) return; const z = $('#maj');
+  try {
+    const { index } = await appel('liste'), recu = localStorage['position.recu']; if (!index.base || String(index.base.d) === recu) { z.textContent = 'À jour.'; return; }
+    z.textContent = 'Claude a ajouté des choses, je les récupère…';
+    const o = JSON.parse((await appel('lire', { noms: ['base'] })).docs.base), K = await caches.open(IMAGES), im = {};
+    for (const n of new Set([...o.tests.flatMap(t => t.photos), ...o.essais.map(e => e.image), ...(o.fiche || []).flatMap(m => m.photos || [])])) {
+      const a = './' + n + '?' + index[n]?.d, h = await K.match(a); im[n] = h ? await h.text() : (await appel('lire', { noms: [n] })).docs[n]; if (!h && im[n]) await K.put(a, new Response(im[n]));
+    }
+    for (const t of o.tests) t.photos = t.photos.map(n => im[n]).filter(Boolean); for (const m of o.fiche || []) m.photos = (m.photos || []).map(n => im[n]).filter(Boolean);
+    o.essais = o.essais.filter(e => im[e.image]).map(e => ({ ...e, image: im[e.image] }));
+    await charge(o); localStorage['position.recu'] = index.base.d; z.textContent = 'Mis à jour par Claude à l\'instant.';
+    if (ecran === 'accueil') await accueil(); if (ecran === 'guides') await pageGuides();
+  } catch (e) { console.error(e); z.textContent = navigator.onLine ? `Mise à jour impossible : ${e.message}` : 'Pas de réseau : je mettrai à jour à la prochaine ouverture.'; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ['accueil', 'guides'].includes(ecran)) miseAJour(); });
 async function demarrer() {
   history.replaceState({ e: 'accueil' }, ''); let n = 0; try { n = await mesuresDuLien(); } catch (e) { console.error(e); n = -1; }
   await accueil(); if (n) { $('#gMsg').textContent = n > 0 ? `${n} mesures enregistrées dans l'appli.` : 'Je n\'arrive pas à lire ce lien. Tape les chiffres dans les guides.'; va('guides'); }
+  miseAJour();
 }
 addEventListener('hashchange', demarrer); demarrer();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
