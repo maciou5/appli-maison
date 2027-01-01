@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=11';
-import { GUIDES, MESURES } from './guides.js?v=11';
+import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=12';
+import { GUIDES, MESURES } from './guides.js?v=12';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -587,7 +587,7 @@ async function mesuresDuLien() {
   if (!n) return -1; reg.velo = velo; garder(); return n;
 }
 // Mise à jour automatique : Claude dépose tout dans un script privé, l'appli va le chercher à l'ouverture.
-const SCRIPT = '', IMAGES = 'images-position';
+const SCRIPT = 'https://script.google.com/macros/s/AKfycbzhRL6cc1sbWTxih6T7jtjuVvQCNUI7ojwx4BGbfpdsXaza4yroXXinxQvVksqci_kn/exec', IMAGES = 'images-position';
 async function appel(fn, d = {}) {
   const r = await (await fetch(SCRIPT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: localStorage['position.cle'], fn, ...d }), redirect: 'follow' })).json();
   if (r.erreur) throw Error(r.erreur); return r;
