@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js';
-import { GUIDES, MESURES } from './guides.js';
+import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=10';
+import { GUIDES, MESURES } from './guides.js?v=10';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -572,18 +572,20 @@ $('#guidesBtn').onclick = () => va('guides');
 // Lien préparé par Claude : …/position/#mesures=Graxx;<date>;<hauteur du réglage>;selle:83~,bec:25~ (~ = approximatif).
 // Ce qui suit # reste sur le téléphone. Le lien peut être rouvert sans risque : la mesure la plus récente gagne.
 async function mesuresDuLien() {
-  const m = /^#mesures=([^;]+);(\d+);(-?\d+);(.+)$/.exec(decodeURIComponent(location.hash)); if (!m) return 0;
+  let c = ''; try { c = decodeURIComponent(location.hash); if (c.startsWith('#m=')) c = '#mesures=' + atob(c.slice(3).replaceAll('-', '+').replaceAll('_', '/')); } catch { /* lien abîmé */ }
+  if (!/^#m(esures)?=/.test(location.hash)) return 0;
+  const m = /^#mesures=([^;]+);(\d+);(-?\d+);(.+)$/.exec(c); if (!m) return -1;
   await pret; const [, velo, date, h, l] = m, deja = new Map((await lire('fiche')).map(x => [x.id, x])); let n = 0;
   for (const c of l.split(',')) {
     const [k, x] = c.split(':'), M = Object.hasOwn(MESURES, k) && MESURES[k], v = parseFloat(x); if (!M || !(v >= M.min && v <= M.max)) continue;
     const id = cleMesure(velo, k), a = deja.get(id); n++;
     if (!(a?.date > +date)) await ecrireMesure({ id, photos: a?.photos || [], v, env: x.endsWith('~'), h: +h, date: +date });
   }
-  if (n) { reg.velo = velo; garder(); } return n;
+  if (!n) return -1; reg.velo = velo; garder(); return n;
 }
 async function demarrer() {
-  history.replaceState({ e: 'accueil' }, ''); let n = 0; try { n = await mesuresDuLien(); } catch (e) { console.error(e); }
-  await accueil(); if (n) { $('#gMsg').textContent = `${n} mesures enregistrées dans l'appli.`; va('guides'); }
+  history.replaceState({ e: 'accueil' }, ''); let n = 0; try { n = await mesuresDuLien(); } catch (e) { console.error(e); n = -1; }
+  await accueil(); if (n) { $('#gMsg').textContent = n > 0 ? `${n} mesures enregistrées dans l'appli.` : 'Je n\'arrive pas à lire ce lien. Tape les chiffres dans les guides.'; va('guides'); }
 }
 addEventListener('hashchange', demarrer); demarrer();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
