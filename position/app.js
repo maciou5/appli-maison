@@ -36,12 +36,14 @@ async function ranger() {
   }
 }
 const pret = ranger();
+// Un même réglage refilmé un autre jour : seules les vidéos du dernier jour comptent (le téléphone a bougé entre-temps).
+const memeJour = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 // Tous les tests d'un vélo, numérotés, avec leurs vidéos et la valeur retenue pour chaque vue.
 async function testsDe(velo) {
   await pret; const e = await lire('essais'), fi = await fiche(velo); let num = 0;
   const l = (await lire('tests')).filter(t => t.velo === velo && !t.masque).map((t, i) => {
     const v = e.filter(x => x.test === t.id), val = {};
-    for (const n of VUES) { const l = v.filter(x => x.vue === n && !x.ecarte), f = l.filter(x => x.fiable), q = (f.length ? f : l).map(x => n.startsWith('jambe') || n === 'debout' ? x.bas : x.bassin).filter(Number.isFinite); if (q.length) val[n] = { v: mediane(q), pied: mediane((f.length ? f : l).map(x => x.pied).filter(Number.isFinite)), cadence: mediane((f.length ? f : l).map(x => x.cadence).filter(Number.isFinite)), nb: q.length, marge: q.length > 1 ? Math.max(...q) - Math.min(...q) : NaN, sur: !!f.length, der: (f.length ? f : l).at(-1) }; }
+    for (const n of VUES) { const w = v.filter(x => x.vue === n && !x.ecarte), l = w.filter(x => memeJour(x.id, w.at(-1).id)), f = l.filter(x => x.fiable), q = (f.length ? f : l).map(x => n.startsWith('jambe') || n === 'debout' ? x.bas : x.bassin).filter(Number.isFinite); if (q.length) val[n] = { v: mediane(q), pied: mediane((f.length ? f : l).map(x => x.pied).filter(Number.isFinite)), cadence: mediane((f.length ? f : l).map(x => x.cadence).filter(Number.isFinite)), nb: q.length, marge: q.length > 1 ? Math.max(...q) - Math.min(...q) : NaN, sur: !!f.length, der: (f.length ? f : l).at(-1) }; }
     const j = VUES.slice(0, 2).map(n => val[n]).filter(Boolean);
     return { ...t, n: num = t.num ?? num + 1, videos: v, val, pli: j.length ? j.reduce((s, x) => s + x.v, 0) / j.length : NaN, sur: j.some(x => x.sur) };
   });
@@ -212,7 +214,7 @@ async function pageTest() {
   if (!t.videos.length) z.innerHTML = '<p>Aucune vidéo pour ce réglage.</p>';
   for (const n of VUES) for (const e of t.videos.filter(v => v.vue === n)) {
     const b = document.createElement('button'); b.className = 'essai video' + (e.ecarte ? ' ecarte' : '');
-    b.innerHTML = `<img alt=""><span><b>${n[0].toUpperCase() + n.slice(1)}</b><br><small>${e.ecarte ? 'non comptée' : n === 'debout' ? 'angle lu jambe tendue' : n.startsWith('jambe') ? (e.fiable ? 'pli du genou, pédale en bas' : 'mesure peu sûre') : Number.isFinite(e.bassin) ? 'bascule du bassin' : 'image gardée, pas de mesure'}</small></span><strong>${chiffre(n, n.startsWith('jambe') || n === 'debout' ? e.bas : e.bassin)}</strong>`;
+    b.innerHTML = `<img alt=""><span><b>${n[0].toUpperCase() + n.slice(1)}</b><br><small>${e.ecarte ? 'non comptée' : !memeJour(e.id, t.videos.filter(v => v.vue === n && !v.ecarte).at(-1)?.id) ? `filmée le ${jour(e.id)}, plus comptée` : n === 'debout' ? 'angle lu jambe tendue' : n.startsWith('jambe') ? (e.fiable ? 'pli du genou, pédale en bas' : 'mesure peu sûre') : Number.isFinite(e.bassin) ? 'bascule du bassin' : 'image gardée, pas de mesure'}</small></span><strong>${chiffre(n, n.startsWith('jambe') || n === 'debout' ? e.bas : e.bassin)}</strong>`;
     image64(b.querySelector('img'), e.image); b.onclick = () => resultat(e); z.append(b);
   }
   for (const b of t.photos || []) { const i = document.createElement('img'); i.alt = 'Photo du réglage'; image64(i, b); i.onclick = () => i.classList.toggle('grande'); $('#photos').append(i); }
