@@ -76,3 +76,6 @@ details{margin:12px 0}summary{min-height:44px;display:flex;align-items:center;fo
 .jambes{list-style:none;padding:0;margin:6px 0}
 #gMsg:empty{display:none}#gMsg{color:var(--vert);font-weight:600}.guide em{font-style:normal;font-weight:600;font-size:14px;color:var(--vert);margin-left:8px}.guide em::before{content:'✓ '}
 #maj:empty{display:none}#maj{margin:8px 0 0}
+.tournage{border:1px solid var(--trait);border-radius:10px;background:#fff;padding:4px 16px;margin:8px 0 16px}.tournage summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.tournage summary::after{content:'+';margin-left:auto;font-size:22px}.tournage[open] summary::after{content:'–'}
+.tournage ol{list-style:none;margin:0;padding:0}.tournage li{display:grid;grid-template-columns:68px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--trait)}.tournage li strong{font:500 18px PlexMono,monospace;white-space:nowrap}.tournage li.ok strong{color:var(--vert)}.tournage em{font-style:normal;font-weight:600;font-size:14px;color:var(--vert);margin-left:8px}.tournage em::before{content:'✓ '}
+.tournage summary{text-decoration:none}

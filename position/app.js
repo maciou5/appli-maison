@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=12';
-import { GUIDES, MESURES } from './guides.js?v=12';
+import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=13';
+import { GUIDES, MESURES } from './guides.js?v=13';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -187,6 +187,21 @@ $('#nouveau').onclick = async () => {
 };
 
 /* ---------- un test ---------- */
+// Quoi filmer, combien de temps, mains où : coché d'après les vidéos ajoutées aujourd'hui.
+function tournage(t, ouvert) {
+  const v = n => t.videos.filter(x => x.vue === n && !x.ecarte && memeJour(x.id, Date.now())).length, d = v('jambe droite');
+  const l = [[v('debout') > 0, '5 s', 'Debout, côté droit', 'Devant le vélo, jambe droite bien tendue, sans bouger.'],
+    [null, '12 min', 'Échauffement', '10 min en facile, puis 2 min à 165 W et 90 tr/min. Garde ce rythme pour filmer.'],
+    [d > 0, '30 s', 'Profil droit', 'Mains sur le haut des cocottes.'],
+    [d > 1, '30 s', 'Profil droit, encore', 'Descends, remonte, ne change rien. Téléphone à la même place.'],
+    [v('jambe gauche') > 0, '30 s', 'Profil gauche', 'Téléphone de l\'autre côté, même distance, même hauteur.']];
+  const faits = l.filter(x => x[0]).length;
+  return `<details class="tournage"${ouvert || (faits && faits < 4) ? ' open' : ''}><summary>Quoi filmer, combien de temps</summary>
+  <ol>${l.map(([ok, s, n, x]) => `<li class="${ok ? 'ok' : ''}"><strong>${s}</strong><span><b>${n}</b>${ok ? '<em>Fait</em>' : ''}<br>${x}</span></li>`).join('')}</ol>
+  <p><b>Mains :</b> paumes sur le haut des cocottes, coudes un peu pliés. Ni en bas du cintre, ni sur la barre du haut. Pareil sur toutes les vidéos et tous les tests.</p>
+  <p><b>Téléphone :</b> à 4 m (3 m minimum), à hauteur du genou, couché en largeur, zoom ×1. On voit la tête, les mains et les deux pieds.</p>
+  <p><b>Pas besoin de face.</b> De derrière, 30 s, seulement après avoir changé un réglage.</p></details>`;
+}
 let courant = null, soucis = [];
 async function ouvrirTest(id, hist = true) { courant = id; soucis = []; va('test', hist); }
 async function pageTest() {
@@ -195,7 +210,7 @@ async function pageTest() {
   await charge(); if (!t) return va('accueil', false);
   $('#tTitre').textContent = `Test ${t.n}`;
   const c = Number.isFinite(t.pli) ? avisTest(t) : null;
-  const films = `<h2>Vidéos</h2><div id="tVideos"></div>
+  const films = `<h2>Vidéos</h2>${tournage(t, !t.videos.length)}<div id="tVideos"></div>
   <div class="actions"><button class="btn gros" id="ajouter">Ajouter des vidéos</button><button class="btn clair gros" id="direct">Filmer en direct</button></div>
   <p class="doux">Tu peux en choisir plusieurs d'un coup. L'appli reconnaît la jambe droite, la gauche, la vue de derrière et la vidéo debout.</p><p><button class="lien" data-guide="video-cote">Où poser le téléphone ?</button></p>`;
   const reglages = `<h2>Réglages du vélo</h2><p id="diff"></p>
@@ -207,7 +222,7 @@ async function pageTest() {
   $('#tCorps').innerHTML = `
   ${c ? `<p class="verdict ${c.etat}">${c.titre}</p><p>${manque(t.pli)} ${c.action}</p>${regle([t.pli, ...(p && memeJambe(t, p) && Number.isFinite(p.pli) ? [p.pli] : [])])}${jambe(t.pli)}${pied(t)}${controles(t)}${compare(t, p)}` : ''}
   ${soucis.map(x => `<p class="alerte"><b>${html(x.nom)}</b> : ${html(x.raison)}</p>`).join('')}
-  ${t.videos.length ? films + reglages : reglages + films}
+  ${films + reglages}
   ${[['genou', 'Douleur aux genoux pendant ce test'], ['hanche', 'Douleur à la hanche pendant ce test'], ['lendemain', 'Genoux dans les escaliers, le lendemain matin']].map(([k, n]) => `<div class="champ">${n}<div class="notes10" data-k="${k}">${[...Array(11).keys()].map(n => `<button data-g="${n}" class="${t[k] === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')}
   <label class="champ">Ce que tu as ressenti<textarea id="note">${html(t.note)}</textarea></label>
   <button class="btn clair gros" id="partager">Partager ce test</button><p><button class="lien" id="masquer">Masquer ce test</button></p>`;
