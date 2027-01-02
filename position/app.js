@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=13';
-import { GUIDES, MESURES } from './guides.js?v=13';
+import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=14';
+import { GUIDES, MESURES } from './guides.js?v=14';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -190,13 +190,14 @@ $('#nouveau').onclick = async () => {
 // Quoi filmer, combien de temps, mains où : coché d'après les vidéos ajoutées aujourd'hui.
 function tournage(t, ouvert) {
   const v = n => t.videos.filter(x => x.vue === n && !x.ecarte && memeJour(x.id, Date.now())).length, d = v('jambe droite');
-  const l = [[v('debout') > 0, '5 s', 'Debout, côté droit', 'Devant le vélo, jambe droite bien tendue, sans bouger.'],
+  const l = [[v('debout') > 0, '5 s', 'Debout, côté droit', 'Avant de monter, entre le vélo et le téléphone. Jambe droite bien tendue, sans bouger.'],
     [null, '12 min', 'Échauffement', '10 min en facile, puis 2 min à 165 W et 90 tr/min. Garde ce rythme pour filmer.'],
     [d > 0, '30 s', 'Profil droit', 'Mains sur le haut des cocottes.'],
     [d > 1, '30 s', 'Profil droit, encore', 'Descends, remonte, ne change rien. Téléphone à la même place.'],
     [v('jambe gauche') > 0, '30 s', 'Profil gauche', 'Téléphone de l\'autre côté, même distance, même hauteur.']];
   const faits = l.filter(x => x[0]).length;
   return `<details class="tournage"${ouvert || (faits && faits < 4) ? ' open' : ''}><summary>Quoi filmer, combien de temps</summary>
+  <img class="schema" loading="lazy" alt="Les 4 vidéos dans l\'ordre : debout avant de monter, deux fois le profil droit, puis le profil gauche" src="schemas/ordre-videos.svg">
   <ol>${l.map(([ok, s, n, x]) => `<li class="${ok ? 'ok' : ''}"><strong>${s}</strong><span><b>${n}</b>${ok ? '<em>Fait</em>' : ''}<br>${x}</span></li>`).join('')}</ol>
   <p><b>Mains :</b> paumes sur le haut des cocottes, coudes un peu pliés. Ni en bas du cintre, ni sur la barre du haut. Pareil sur toutes les vidéos et tous les tests.</p>
   <p><b>Téléphone :</b> à 4 m (3 m minimum), à hauteur du genou, couché en largeur, zoom ×1. On voit la tête, les mains et les deux pieds.</p>
