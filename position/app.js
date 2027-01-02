@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=14';
-import { GUIDES, MESURES } from './guides.js?v=14';
+import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=15';
+import { GUIDES, MESURES } from './guides.js?v=15';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -187,6 +187,15 @@ $('#nouveau').onclick = async () => {
 };
 
 /* ---------- un test ---------- */
+// La conclusion en clair : une seule chose à faire, puis pourquoi.
+const ETAPE = {
+  'Selle sans doute trop haute': 'Ton genou n\'est pas assez plié quand la pédale est en bas.', 'Encore un peu haute': 'Ton genou est presque assez plié.',
+  'Dans la cible': 'Ton genou est bien plié.', 'Un peu basse': 'Ton genou est un peu trop plié.', 'Selle sans doute trop basse': 'Ton genou est trop plié.'
+};
+function conclusion(t, c) {
+  return `<section class="conclusion ${c.etat}"><h2>À faire maintenant</h2><p class="geste">${c.action}</p>
+  <p><b>Pourquoi :</b> ${ETAPE[c.titre] || c.titre + '.'} ${Number.isFinite(t.pli) ? `Il est plié de <b>${nb(t.pli, '°')}</b>, il faut <b>33 à 38°</b>.` : ''}</p></section>`;
+}
 // Quoi filmer, combien de temps, mains où : coché d'après les vidéos ajoutées aujourd'hui.
 function tournage(t, ouvert) {
   const v = n => t.videos.filter(x => x.vue === n && !x.ecarte && memeJour(x.id, Date.now())).length, d = v('jambe droite');
@@ -221,7 +230,7 @@ async function pageTest() {
   <details><summary>Corriger les réglages à la main</summary>${REGLAGES.map(r => `<div class="reglage"><span>${r.nom}<small data-sens="${r.k}"></small></span><span class="pas"><button data-r="${r.k}" data-d="-${r.pas}" aria-label="${r.nom}, ${r.moins}">−</button><output data-v="${r.k}"></output><button data-r="${r.k}" data-d="${r.pas}" aria-label="${r.nom}, ${r.plus}">+</button></span></div>`).join('')}
   <label class="champ">Autre changement (potence, cintre, selle…)<input id="autre" value="${html(t.autre)}" autocomplete="off"></label></details>`;
   $('#tCorps').innerHTML = `
-  ${c ? `<p class="verdict ${c.etat}">${c.titre}</p><p>${manque(t.pli)} ${c.action}</p>${regle([t.pli, ...(p && memeJambe(t, p) && Number.isFinite(p.pli) ? [p.pli] : [])])}${jambe(t.pli)}${pied(t)}${controles(t)}${compare(t, p)}` : ''}
+  ${c ? `<p class="verdict ${c.etat}">${c.titre}</p>${conclusion(t, c)}${regle([t.pli, ...(p && memeJambe(t, p) && Number.isFinite(p.pli) ? [p.pli] : [])])}${jambe(t.pli)}${pied(t)}${controles(t)}${compare(t, p)}` : ''}
   ${soucis.map(x => `<p class="alerte"><b>${html(x.nom)}</b> : ${html(x.raison)}</p>`).join('')}
   ${films + reglages}
   ${[['genou', 'Douleur aux genoux pendant ce test'], ['hanche', 'Douleur à la hanche pendant ce test'], ['lendemain', 'Genoux dans les escaliers, le lendemain matin']].map(([k, n]) => `<div class="champ">${n}<div class="notes10" data-k="${k}">${[...Array(11).keys()].map(n => `<button data-g="${n}" class="${t[k] === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')}
