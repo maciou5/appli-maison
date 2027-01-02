@@ -112,13 +112,15 @@ export function conseil(pli) {
   if (f <= 40) return { etat: 'limite', titre: 'Un peu basse', action: 'Ne baisse pas davantage.' };
   return { etat: 'bas', titre: 'Selle sans doute trop basse', action: 'Remonte de 5 mm, puis refilme.' };
 }
-// Conseil pour un test : tient compte de la lecture debout et du mètre.
+// Correction à ajouter au pli lu, d'après la vidéo debout filmée avec les mêmes gommettes (0 si l'écart est trop grand).
+export const correction = debout => Number.isFinite(debout) && Math.abs(10 - debout) <= 12 ? 10 - debout : 0;
+// Conseil pour un test, avec le pli déjà corrigé : tient compte de la lecture debout et du mètre.
 // trop : hauteur de selle moins 0,885 x entrejambe, en cm (repère grossier).
 export const SELLE = .885;
 export const DEBOUT = 10; // angle lu d'ordinaire sur une jambe droite, debout
 export function conseilTest(pli, debout, trop, bec) {
   const c = conseil(pli), e = Number.isFinite(debout) ? DEBOUT - debout : 0;
-  if (e >= 6) return { etat: 'limite', titre: 'Mesure à vérifier', action: 'Ne touche pas à la selle. Mets tes vidéos dans le Drive, Claude vérifie les points.', pourquoi: `l'appli lit ${Math.round(pli)}° sur le vélo, mais debout, jambe tendue, elle lit ${Math.round(debout)}° au lieu d'environ ${DEBOUT}°. Ton vrai pli est peut-être plutôt vers ${Math.round(pli + e)}°.` };
+  if (Math.abs(e) > 12) return { etat: 'limite', titre: 'Mesure à vérifier', action: 'Ne touche pas à la selle. Mets tes vidéos dans le Drive, Claude vérifie les points.', pourquoi: `l'appli lit ${Math.round(pli)}° sur le vélo, mais debout, jambe tendue, elle lit ${Math.round(debout)}° au lieu d'environ ${DEBOUT}°. L'écart est trop grand pour le corriger.` };
   if (Math.round(pli) >= 28) return c;
   if (!Number.isFinite(debout)) return { ...c, action: 'Avant de baisser, vérifie la mesure : filme-toi debout, jambe tendue.' };
   if (!Number.isFinite(trop)) return { ...c, action: 'Avant de baisser, mesure ton entrejambe et ta hauteur de selle.' };

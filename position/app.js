@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=16';
-import { GUIDES, MESURES } from './guides.js?v=16';
+import { analyser, bascule, ceinture, conseil, conseilTest, correction, DEBOUT, mediane, pli, SELLE } from './calc.js?v=17';
+import { GUIDES, MESURES } from './guides.js?v=17';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -53,6 +53,8 @@ async function testsDe(velo) {
   // la lecture debout vaut pour les tests du même jour ; la hauteur de selle se déduit du réglage
   for (const t of l) {
     t.debout = t.val.debout?.v ?? l.filter(x => x.val.debout && new Date(x.id).toDateString() === new Date(t.id).toDateString()).at(-1)?.val.debout.v ?? NaN;
+    t.corr = correction(t.val.debout?.v); t.corrige = t.corr !== 0; t.lu = t.pli; t.pli += t.corr;
+    for (const n of VUES.slice(0, 2)) if (t.val[n]) { t.val[n].lu = t.val[n].v; t.val[n].v += t.corr; }
     t.selle = fi.selle?.v ? fi.selle.v + ((t.reg.h || 0) - (fi.selle.h || 0)) / 10 : NaN;
     t.trop = t.selle - SELLE * fi.entrejambe?.v; t.bec = fi.bec?.v ?? NaN;
   }
@@ -62,7 +64,7 @@ async function testsDe(velo) {
 const cleMesure = (velo, k) => (MESURES[k].corps ? 'corps' : velo) + '|' + k;
 async function fiche(velo) { const l = new Map((await lire('fiche')).map(x => [x.id, x])); return Object.fromEntries(Object.keys(MESURES).map(k => [k, l.get(cleMesure(velo, k))])); }
 const ecrireMesure = m => bd('fiche', 'readwrite', s => s.put(m));
-const nu = ({ n, videos, val, pli, sur, debout, selle, trop, bec, ...t }) => t;
+const nu = ({ bis, rang, corr, corrige, lu, n, videos, val, pli, sur, debout, selle, trop, bec, ...t }) => t;
 
 /* ---------- écrans ---------- */
 let ecran = 'accueil';
@@ -91,7 +93,7 @@ function regle(points) {
   ${[10, 20, 30, 40, 50].map(g => `<text x="${X(g)}" y="109" text-anchor="${ancre(X(g))}">${g}°</text>`).join('')}
   <line x1="${X(IDEAL)}" x2="${X(IDEAL)}" y1="24" y2="80" stroke="#d9202e" stroke-width="5"/><text class="ideal" x="${X(IDEAL)}" y="17" text-anchor="middle">idéal 33 à 38°</text>
   ${avant.map((a, i) => `<circle cx="${X(a)}" cy="64" r="6" fill="#fff" stroke="#121418" stroke-width="2"/>`).join('')}
-  ${ok ? `<path d="M${X(v)} 53l-9-13h18z" fill="#121418"/><circle cx="${X(v)}" cy="64" r="8" fill="#121418" stroke="#fff" stroke-width="2"/><text class="toi" x="${X(v)}" y="35" text-anchor="${ancre(X(v))}">toi ${Math.round(v)}°</text>` : ''}
+  ${ok ? `<path d="M${X(v)} 53l-9-13h18z" fill="#121418"/><circle cx="${X(v)}" cy="64" r="8" fill="#121418" stroke="#fff" stroke-width="2"/><text class="toi" x="${X(v) + (Math.abs(v - IDEAL) < 6 ? v > IDEAL ? 4 : -4 : 0)}" y="38" text-anchor="${Math.abs(v - IDEAL) < 6 ? v > IDEAL ? 'start' : 'end' : ancre(X(v))}">toi ${Math.round(v)}°</text>` : ''}
   ${avant.length ? `<text x="8" y="124">Rond${avant.length > 1 ? 's' : ''} blanc${avant.length > 1 ? 's' : ''} : test${avant.length > 1 ? 's' : ''} d'avant</text>` : ''}</svg>`;
 }
 // Ce que la hauteur de selle fait à chaque zone qui fait mal (repères du rapport du 01/12/2026).
@@ -127,7 +129,7 @@ const douleurs = t => [t.genou != null && `genou ${t.genou}/10`, t.hanche != nul
 // Les contrôles qui disent si on peut croire la mesure.
 function controles(t) {
   const j = VUES.slice(0, 2).map(n => t.val[n]).filter(x => x?.nb > 1), l = [
-    Number.isFinite(t.debout) ? [Math.abs(DEBOUT - t.debout) < 6, `Debout, jambe tendue : ${nb(t.debout, '°')} lus, environ ${DEBOUT}° attendus.`] : [null, 'Debout, jambe tendue : pas encore filmé.', 'debout'],
+    Number.isFinite(t.debout) ? [Math.abs(DEBOUT - t.debout) <= 12, `Debout, jambe tendue : ${nb(t.debout, '°')} lus, environ ${DEBOUT}° attendus.${t.corrige ? ' L\'écart est corrigé.' : ''}`] : [null, 'Debout, jambe tendue : pas encore filmé.', 'debout'],
     Number.isFinite(t.trop) ? [t.trop <= 1.5 && t.trop >= -3, `Milieu de la selle à ${t.selle.toFixed(1).replace('.', ',')} cm, soit ${Math.abs(t.trop) < .5 ? 'au repère' : `${Math.abs(t.trop).toFixed(1).replace('.', ',')} cm ${t.trop > 0 ? 'au-dessus' : 'au-dessous'} du repère`} tiré de ton entrejambe.`] : [null, 'Hauteur de selle et entrejambe : à mesurer.', Number.isFinite(t.selle) ? 'entrejambe' : 'hauteur-selle'],
     Number.isFinite(t.bec) ? [t.bec <= 25, `Bec ${nb(Math.abs(t.bec))} mm ${t.bec >= 0 ? 'plus bas' : 'plus haut'} que l'arrière : ${t.bec <= 25 ? 'on n\'y touche pas' : 'trop penché, à redresser avant de baisser'}.`] : [null, 'Inclinaison de la selle : à mesurer.', 'inclinaison'],
     j.length ? [true, `Ta marge d'erreur : ${nb(Math.max(...j.map(x => x.marge)), '°')} entre deux vidéos du même réglage.`] : [null, 'Marge d\'erreur : filme deux fois le même réglage.', 'video-cote']];
@@ -168,7 +170,7 @@ async function accueil() {
   const l = (await testsDe(reg.velo)).reverse(), m = l.filter(t => Number.isFinite(t.pli)), d = m[0];
   if (d) {
     const c = avisTest(d);
-    $('#bilan').innerHTML = `<p class="doux">Test ${d.n}, ${html(resume(d))}</p><p class="verdict ${c.etat}">${c.titre}</p>${conclusion(d, c)}${regle(m.filter(t => memeJambe(t, d)).slice(0, 6).map(t => t.pli))}${c.pourquoi ? '' : jambe(d.pli)}`;
+    $('#bilan').innerHTML = `<p class="doux">Test ${d.n}, ${html(resume(d))}</p><p class="verdict ${c.etat}">${c.titre}</p>${conclusion(d, c)}${regle(m.filter(t => memeJambe(t, d) && t.corrige === d.corrige).slice(0, 6).map(t => t.pli))}${c.pourquoi ? '' : jambe(d.pli)}`;
   } else $('#bilan').innerHTML = `<p class="verdict">Pas encore de mesure</p><p>Un test, c'est un réglage du vélo et toutes les vidéos filmées avec.</p>${regle([])}`;
   $('#titreTests').hidden = !l.length; $('#masques').hidden = !(await lire('tests')).some(t => t.masque && t.velo === reg.velo);
   // jamais chargé : le bouton passe en haut ; ensuite il descend sous la liste
@@ -197,7 +199,9 @@ const ETAPE = {
 };
 function conclusion(t, c) {
   return `<section class="conclusion ${c.etat}"><h2>À faire maintenant</h2><p class="geste">${c.action}</p>
-  <p><b>Pourquoi :</b> ${c.pourquoi || ETAPE[c.titre] || c.titre + '.'} ${!c.pourquoi && Number.isFinite(t.pli) ? `Il est plié de <b>${nb(t.pli, '°')}</b>, il faut <b>33 à 38°</b>.` : ''}</p></section>`;
+  <p><b>Pourquoi :</b> ${c.pourquoi || ETAPE[c.titre] || c.titre + '.'} ${!c.pourquoi && Number.isFinite(t.pli) ? `Il est plié de <b>${nb(t.pli, '°')}</b>, il faut <b>33 à 38°</b>.` : ''}</p>
+  ${!c.pourquoi && t.corrige ? `<p class="doux">L'appli lit ${nb(t.lu, '°')}. Ta vidéo debout montre qu'elle lit ${nb(Math.abs(t.corr), '°')} de ${t.corr > 0 ? 'moins' : 'trop'} : c'est corrigé.</p>` : ''}
+  ${Number.isFinite(t.pli) ? '<p><button class="lien" data-guide="angle">Quel angle est mesuré ?</button></p>' : ''}</section>`;
 }
 // Quoi filmer, combien de temps, mains où : coché d'après les vidéos ajoutées aujourd'hui.
 function tournage(t, ouvert) {
@@ -233,7 +237,7 @@ async function pageTest() {
   <details><summary>Corriger les réglages à la main</summary>${REGLAGES.map(r => `<div class="reglage"><span>${r.nom}<small data-sens="${r.k}"></small></span><span class="pas"><button data-r="${r.k}" data-d="-${r.pas}" aria-label="${r.nom}, ${r.moins}">−</button><output data-v="${r.k}"></output><button data-r="${r.k}" data-d="${r.pas}" aria-label="${r.nom}, ${r.plus}">+</button></span></div>`).join('')}
   <label class="champ">Autre changement (potence, cintre, selle…)<input id="autre" value="${html(t.autre)}" autocomplete="off"></label></details>`;
   $('#tCorps').innerHTML = `
-  ${c ? `<p class="verdict ${c.etat}">${c.titre}</p>${conclusion(t, c)}${regle([t.pli, ...(p && memeJambe(t, p) && Number.isFinite(p.pli) ? [p.pli] : [])])}${c.pourquoi ? '' : jambe(t.pli)}<details><summary>Voir le détail des mesures</summary>${pied(t)}${controles(t)}${compare(t, p)}</details>` : ''}
+  ${c ? `<p class="verdict ${c.etat}">${c.titre}</p>${conclusion(t, c)}${regle([t.pli, ...(p && memeJambe(t, p) && t.corrige === p.corrige && Number.isFinite(p.pli) ? [p.pli] : [])])}${c.pourquoi ? '' : jambe(t.pli)}<details><summary>Voir le détail des mesures</summary>${pied(t)}${controles(t)}${compare(t, p)}</details>` : ''}
   ${soucis.map(x => `<p class="alerte"><b>${html(x.nom)}</b> : ${html(x.raison)}</p>`).join('')}
   ${films + reglages}
   ${[['genou', 'Douleur aux genoux pendant ce test'], ['hanche', 'Douleur à la hanche pendant ce test'], ['lendemain', 'Genoux dans les escaliers, le lendemain matin']].map(([k, n]) => `<div class="champ">${n}<div class="notes10" data-k="${k}">${[...Array(11).keys()].map(n => `<button data-g="${n}" class="${t[k] === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')}
@@ -243,7 +247,7 @@ async function pageTest() {
   if (!t.videos.length) z.innerHTML = '<p>Aucune vidéo pour ce réglage.</p>';
   for (const n of VUES) for (const e of t.videos.filter(v => v.vue === n)) {
     const b = document.createElement('button'); b.className = 'essai video' + (e.ecarte ? ' ecarte' : '');
-    b.innerHTML = `<img alt=""><span><b>${n[0].toUpperCase() + n.slice(1)}</b><br><small>${e.ecarte ? 'non comptée' : !memeJour(e.id, t.videos.filter(v => v.vue === n && !v.ecarte).at(-1)?.id) ? `filmée le ${jour(e.id)}, plus comptée` : n === 'debout' ? 'angle lu jambe tendue' : n.startsWith('jambe') ? (e.fiable ? 'pli du genou, pédale en bas' : 'mesure peu sûre') : Number.isFinite(e.bassin) ? 'bascule du bassin' : 'image gardée, pas de mesure'}</small></span><strong>${chiffre(n, n.startsWith('jambe') || n === 'debout' ? e.bas : e.bassin)}</strong>`;
+    b.innerHTML = `<img alt=""><span><b>${n[0].toUpperCase() + n.slice(1)}</b><br><small>${e.ecarte ? 'non comptée' : !memeJour(e.id, t.videos.filter(v => v.vue === n && !v.ecarte).at(-1)?.id) ? `filmée le ${jour(e.id)}, plus comptée` : n === 'debout' ? 'angle lu jambe tendue' : n.startsWith('jambe') ? (e.fiable ? t.corrige ? `pli du genou, corrigé (lu : ${nb(e.bas, '°')})` : 'pli du genou, pédale en bas' : 'mesure peu sûre') : Number.isFinite(e.bassin) ? 'bascule du bassin' : 'image gardée, pas de mesure'}</small></span><strong>${chiffre(n, n.startsWith('jambe') ? e.bas + (memeJour(e.id, t.videos.filter(v => v.vue === n && !v.ecarte).at(-1)?.id) ? t.corr : 0) : n === 'debout' ? e.bas : e.bassin)}</strong>`;
     image64(b.querySelector('img'), e.image); b.onclick = () => resultat(e); z.append(b);
   }
   for (const b of t.photos || []) { const i = document.createElement('img'); i.alt = 'Photo du réglage'; image64(i, b); i.onclick = () => i.classList.toggle('grande'); $('#photos').append(i); }
@@ -531,10 +535,10 @@ async function dessiner(cv, e) {
 }
 async function resultat(e, deja) {
   va('resultat', !deja);
-  const tests = await testsDe(e.velo), t = tests.find(x => x.id === e.test), deb = e.vue === 'debout', cote = e.vue.startsWith('jambe'), c = cote ? avis(e) : null;
+  const tests = await testsDe(e.velo), t = tests.find(x => x.id === e.test), deb = e.vue === 'debout', cote = e.vue.startsWith('jambe'), c = cote ? avis({ ...e, bas: e.bas + t.corr }) : null, bas = cote ? e.bas + t.corr : e.bas;
   $('#rTitre').textContent = `Test ${t.n}, ${e.vue}`;
-  $('#res').innerHTML = (cote ? `<p class="grand">${nb(e.bas, '°')}</p><p class="doux">Pli du genou, pédale en bas${e.bas !== e.auto ? ', points corrigés à la main' : ''}</p>${regle([e.bas])}<p class="verdict ${c.etat}">${c.titre}</p><p>${manque(e.bas)} ${c.action}</p>`
-    : deb ? `<p class="grand">${nb(e.bas, '°')}</p><p>${Math.abs(DEBOUT - e.bas) < 6 ? `C'est normal : une jambe bien tendue se lit à environ ${DEBOUT}°. Tu peux te fier aux vidéos du jour.` : e.bas < DEBOUT ? `L'appli lit environ ${nb(DEBOUT - e.bas, '°')} de moins que d'habitude. Vérifie que les points tombent sur tes gommettes.` : `L'appli lit environ ${nb(e.bas - DEBOUT, '°')} de plus que d'habitude. Ta jambe était-elle bien tendue ?`}</p>`
+  $('#res').innerHTML = (cote ? `<p class="grand">${nb(bas, '°')}</p><p class="doux">Pli du genou, pédale en bas${e.bas !== e.auto ? ', points corrigés à la main' : ''}${t.corr ? `. Lu : ${nb(e.bas, '°')}, corrigé d'après la vidéo debout` : ''}</p>${regle([bas])}<p class="verdict ${c.etat}">${c.titre}</p><p>${manque(bas)} ${c.action}</p>`
+    : deb ? `<p class="grand">${nb(e.bas, '°')}</p><p>${Math.abs(DEBOUT - e.bas) < 6 ? `C'est normal : une jambe bien tendue se lit à environ ${DEBOUT}°. Tu peux te fier aux vidéos du jour.` : e.bas < DEBOUT ? `L'appli lit environ ${nb(DEBOUT - e.bas, '°')} de moins que d'habitude. ${t.corr ? 'Les vidéos du test sont corrigées d\'autant.' : 'Vérifie que les points tombent sur tes gommettes.'}` : `L'appli lit environ ${nb(e.bas - DEBOUT, '°')} de plus que d'habitude. Ta jambe était-elle bien tendue ?`}</p>`
     : Number.isFinite(e.bassin) ? `<p class="grand">±${nb(e.bassin, '°')}</p><p>Le haut du cuissard penche d'environ ${nb(e.bassin, '°')} de chaque côté quand tu pédales. C'est normal entre 1 et 3° de chaque côté. Compare surtout tes tests entre eux.</p>`
     : `<p class="verdict">Image gardée</p><p>${e.vue === 'face' ? 'L\'appli ne mesure rien de face. Partage le test pour faire regarder l\'image.' : 'Je n\'ai pas vu la ceinture du cuissard. Filme-toi le bas du dos visible, maillot remonté.'}</p>`) + `
   <canvas id="photo"></canvas>
