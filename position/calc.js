@@ -118,13 +118,13 @@ export const SELLE = .885;
 export const DEBOUT = 10; // angle lu d'ordinaire sur une jambe droite, debout
 export function conseilTest(pli, debout, trop, bec) {
   const c = conseil(pli), e = Number.isFinite(debout) ? DEBOUT - debout : 0;
-  if (e >= 6) return { etat: 'limite', titre: 'Mesure à vérifier', action: `Debout, jambe tendue, l'appli lit ${Math.round(debout)}° au lieu d'environ ${DEBOUT}°. Ton vrai pli est plutôt vers ${Math.round(pli + e)}°. Vérifie les gommettes avant de toucher à la selle.` };
+  if (e >= 6) return { etat: 'limite', titre: 'Mesure à vérifier', action: 'Ne touche pas à la selle. Mets tes vidéos dans le Drive, Claude vérifie les points.', pourquoi: `l'appli lit ${Math.round(pli)}° sur le vélo, mais debout, jambe tendue, elle lit ${Math.round(debout)}° au lieu d'environ ${DEBOUT}°. Ton vrai pli est peut-être plutôt vers ${Math.round(pli + e)}°.` };
   if (Math.round(pli) >= 28) return c;
   if (!Number.isFinite(debout)) return { ...c, action: 'Avant de baisser, vérifie la mesure : filme-toi debout, jambe tendue.' };
   if (!Number.isFinite(trop)) return { ...c, action: 'Avant de baisser, mesure ton entrejambe et ta hauteur de selle.' };
   if (trop > 1.5 && !Number.isFinite(bec)) return { ...c, action: 'Avant de baisser, mesure l\'inclinaison de la selle.' };
   if (trop > 1.5 && bec > 25) return { ...c, action: `Le bec est ${Math.round(bec)} mm plus bas que l'arrière, c'est trop penché. Redresse la selle avant de la baisser, puis remesure et refilme.` };
-  return trop > 1.5 ? { ...c, action: 'Baisse de 10 mm, pas plus, puis refilme. Si une douleur monte de 2 points, reviens en arrière.' } : { etat: 'limite', titre: 'Les mesures se contredisent', action: 'La vidéo dit trop haute, le mètre dit que non. Ne baisse pas : vérifie les gommettes.' };
+  return trop > 1.5 ? { ...c, action: 'Baisse de 10 mm, pas plus, puis refilme. Si une douleur monte de 2 points, reviens en arrière.' } : { etat: 'limite', titre: 'Les mesures se contredisent', action: 'Ne touche pas à la selle. Mets tes vidéos dans le Drive, Claude vérifie les points.', pourquoi: 'la vidéo dit que la selle est trop haute, le mètre dit que non.' };
 }
 
 // Vue de dos : pente du haut du cuissard (peau ou maillot clair au-dessus, noir en dessous).

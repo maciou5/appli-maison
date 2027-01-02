@@ -1,5 +1,5 @@
-import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=15';
-import { GUIDES, MESURES } from './guides.js?v=15';
+import { analyser, bascule, ceinture, conseil, conseilTest, DEBOUT, mediane, pli, SELLE } from './calc.js?v=16';
+import { GUIDES, MESURES } from './guides.js?v=16';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nb = (v, u = '') => Number.isFinite(v) ? Math.round(v) + u : '–';
@@ -40,12 +40,15 @@ const pret = ranger();
 const memeJour = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 // Tous les tests d'un vélo, numérotés, avec leurs vidéos et la valeur retenue pour chaque vue.
 async function testsDe(velo) {
+  // un essai fait avant la numérotation de Claude ne doit pas prendre le numéro d'un vrai test
   await pret; const e = await lire('essais'), fi = await fiche(velo); let num = 0;
-  const l = (await lire('tests')).filter(t => t.velo === velo && !t.masque).map((t, i) => {
+  const l = (await lire('tests')).filter(t => t.velo === velo && !t.masque).map((t, i, T) => {
+    const rang = t.num ?? num + 1, bis = t.num == null && T.slice(i + 1).some(x => x.num != null && x.num <= rang);
     const v = e.filter(x => x.test === t.id), val = {};
     for (const n of VUES) { const w = v.filter(x => x.vue === n && !x.ecarte), l = w.filter(x => memeJour(x.id, w.at(-1).id)), f = l.filter(x => x.fiable), q = (f.length ? f : l).map(x => n.startsWith('jambe') || n === 'debout' ? x.bas : x.bassin).filter(Number.isFinite); if (q.length) val[n] = { v: mediane(q), pied: mediane((f.length ? f : l).map(x => x.pied).filter(Number.isFinite)), cadence: mediane((f.length ? f : l).map(x => x.cadence).filter(Number.isFinite)), nb: q.length, marge: q.length > 1 ? Math.max(...q) - Math.min(...q) : NaN, sur: !!f.length, der: (f.length ? f : l).at(-1) }; }
     const j = VUES.slice(0, 2).map(n => val[n]).filter(Boolean);
-    return { ...t, n: num = t.num ?? num + 1, videos: v, val, pli: j.length ? j.reduce((s, x) => s + x.v, 0) / j.length : NaN, sur: j.some(x => x.sur) };
+    if (!bis) num = rang;
+    return { ...t, bis, rang, n: bis ? `${num || 1} bis` : rang, videos: v, val, pli: j.length ? j.reduce((s, x) => s + x.v, 0) / j.length : NaN, sur: j.some(x => x.sur) };
   });
   // la lecture debout vaut pour les tests du même jour ; la hauteur de selle se déduit du réglage
   for (const t of l) {
@@ -165,7 +168,7 @@ async function accueil() {
   const l = (await testsDe(reg.velo)).reverse(), m = l.filter(t => Number.isFinite(t.pli)), d = m[0];
   if (d) {
     const c = avisTest(d);
-    $('#bilan').innerHTML = `<p class="doux">Test ${d.n}, ${html(resume(d))}</p><p class="verdict ${c.etat}">${c.titre}</p><p>${manque(d.pli)} ${c.action}</p>${regle(m.filter(t => memeJambe(t, d)).slice(0, 6).map(t => t.pli))}${jambe(d.pli)}`;
+    $('#bilan').innerHTML = `<p class="doux">Test ${d.n}, ${html(resume(d))}</p><p class="verdict ${c.etat}">${c.titre}</p>${conclusion(d, c)}${regle(m.filter(t => memeJambe(t, d)).slice(0, 6).map(t => t.pli))}${c.pourquoi ? '' : jambe(d.pli)}`;
   } else $('#bilan').innerHTML = `<p class="verdict">Pas encore de mesure</p><p>Un test, c'est un réglage du vélo et toutes les vidéos filmées avec.</p>${regle([])}`;
   $('#titreTests').hidden = !l.length; $('#masques').hidden = !(await lire('tests')).some(t => t.masque && t.velo === reg.velo);
   // jamais chargé : le bouton passe en haut ; ensuite il descend sous la liste
@@ -194,7 +197,7 @@ const ETAPE = {
 };
 function conclusion(t, c) {
   return `<section class="conclusion ${c.etat}"><h2>À faire maintenant</h2><p class="geste">${c.action}</p>
-  <p><b>Pourquoi :</b> ${ETAPE[c.titre] || c.titre + '.'} ${Number.isFinite(t.pli) ? `Il est plié de <b>${nb(t.pli, '°')}</b>, il faut <b>33 à 38°</b>.` : ''}</p></section>`;
+  <p><b>Pourquoi :</b> ${c.pourquoi || ETAPE[c.titre] || c.titre + '.'} ${!c.pourquoi && Number.isFinite(t.pli) ? `Il est plié de <b>${nb(t.pli, '°')}</b>, il faut <b>33 à 38°</b>.` : ''}</p></section>`;
 }
 // Quoi filmer, combien de temps, mains où : coché d'après les vidéos ajoutées aujourd'hui.
 function tournage(t, ouvert) {
@@ -216,7 +219,7 @@ let courant = null, soucis = [];
 async function ouvrirTest(id, hist = true) { courant = id; soucis = []; va('test', hist); }
 async function pageTest() {
   let t, p, tous;
-  const charge = async () => { const l = tous = await testsDe(reg.velo), i = l.findIndex(x => x.id === courant); t = l[i]; p = l[i - 1]; };
+  const charge = async () => { const l = tous = await testsDe(reg.velo), i = l.findIndex(x => x.id === courant); t = l[i]; p = l.slice(0, Math.max(i, 0)).findLast(x => !x.bis); };
   await charge(); if (!t) return va('accueil', false);
   $('#tTitre').textContent = `Test ${t.n}`;
   const c = Number.isFinite(t.pli) ? avisTest(t) : null;
@@ -230,7 +233,7 @@ async function pageTest() {
   <details><summary>Corriger les réglages à la main</summary>${REGLAGES.map(r => `<div class="reglage"><span>${r.nom}<small data-sens="${r.k}"></small></span><span class="pas"><button data-r="${r.k}" data-d="-${r.pas}" aria-label="${r.nom}, ${r.moins}">−</button><output data-v="${r.k}"></output><button data-r="${r.k}" data-d="${r.pas}" aria-label="${r.nom}, ${r.plus}">+</button></span></div>`).join('')}
   <label class="champ">Autre changement (potence, cintre, selle…)<input id="autre" value="${html(t.autre)}" autocomplete="off"></label></details>`;
   $('#tCorps').innerHTML = `
-  ${c ? `<p class="verdict ${c.etat}">${c.titre}</p>${conclusion(t, c)}${regle([t.pli, ...(p && memeJambe(t, p) && Number.isFinite(p.pli) ? [p.pli] : [])])}${jambe(t.pli)}${pied(t)}${controles(t)}${compare(t, p)}` : ''}
+  ${c ? `<p class="verdict ${c.etat}">${c.titre}</p>${conclusion(t, c)}${regle([t.pli, ...(p && memeJambe(t, p) && Number.isFinite(p.pli) ? [p.pli] : [])])}${c.pourquoi ? '' : jambe(t.pli)}<details><summary>Voir le détail des mesures</summary>${pied(t)}${controles(t)}${compare(t, p)}</details>` : ''}
   ${soucis.map(x => `<p class="alerte"><b>${html(x.nom)}</b> : ${html(x.raison)}</p>`).join('')}
   ${films + reglages}
   ${[['genou', 'Douleur aux genoux pendant ce test'], ['hanche', 'Douleur à la hanche pendant ce test'], ['lendemain', 'Genoux dans les escaliers, le lendemain matin']].map(([k, n]) => `<div class="champ">${n}<div class="notes10" data-k="${k}">${[...Array(11).keys()].map(n => `<button data-g="${n}" class="${t[k] === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')}
@@ -280,7 +283,7 @@ async function charge(o) {
   const T = [], E = [], F = []; for (const m of o.fiche || []) F.push({ ...m, photos: await Promise.all((m.photos || []).map(enImage)) }); // tout lire avant d'écrire : un fichier abîmé ne change rien
   const la = new Map((await lire('tests')).map(t => [t.id, t])), le = new Map((await lire('essais')).map(e => [e.id, e]));
   // Un test créé sur le téléphone, puis rempli par Claude : même numéro, même jour = le même test.
-  const num = await testsDe(o.tests[0]?.velo), vrai = new Map(); for (const t of o.tests) { const x = !la.has(t.id) && num.some(x => x.num != null) && num.find(x => x.num == null && x.n === t.num && (x.videos.length || x.photos?.length) && memeJour(x.id, t.id)); if (x) { vrai.set(t.id, x.id); t.id = x.id; } }
+  const num = await testsDe(o.tests[0]?.velo), vrai = new Map(); for (const t of o.tests) { const x = !la.has(t.id) && num.some(x => x.num != null) && num.find(x => x.num == null && x.rang === t.num && (x.videos.length || x.photos?.length) && memeJour(x.id, t.id)); if (x) { vrai.set(t.id, x.id); t.id = x.id; } }
   for (const e of o.essais) e.test = vrai.get(e.test) ?? e.test;
   for (const t of o.tests) { const a = la.get(t.id), miennes = a?.photos?.slice(a.parClaude ?? (a.num != null ? t.photos.length : 0)) || []; T.push({ ...t, parClaude: t.photos.length, photos: [...await Promise.all(t.photos.map(enImage)), ...miennes], genou: a?.genou ?? t.genou ?? null, hanche: a?.hanche ?? t.hanche ?? null, lendemain: a?.lendemain ?? t.lendemain ?? null, note: a?.note || t.note || '', masque: a?.masque }); }
   for (const e of o.essais) if (!le.has(e.id)) E.push({ ...e, image: await enImage(e.image) }); // une vidéo déjà là garde tes corrections

@@ -29,5 +29,5 @@ assert.equal(Math.round(pli({ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 })), 90
 assert.equal(conseil(25).etat, 'haut'); assert.equal(conseil(36).etat, 'bon'); assert.equal(conseil(42).etat, 'bas');
 assert.match(conseilTest(20, NaN, NaN).action, /debout/); assert.match(conseilTest(20, 9, NaN).action, /entrejambe/); assert.match(conseilTest(20, 9, 2.5, 10).action, /10 mm/);
 assert.match(conseilTest(20, 9, 2.5).action, /inclinaison/); assert.match(conseilTest(20, 9, 2.5, 40).action, /Redresse/);
-assert.match(conseilTest(20, 9, .3).action, /Ne baisse pas/); assert.match(conseilTest(24, 0, 2.5).action, /vers 34°/); assert.equal(conseilTest(35, 9, .3).etat, 'bon');
+assert.match(conseilTest(20, 9, .3).action, /Ne touche pas à la selle/); assert.match(conseilTest(24, 0, 2.5).pourquoi, /vers 34°/); assert.equal(conseilTest(35, 9, .3).etat, 'bon');
 console.log('OK');
